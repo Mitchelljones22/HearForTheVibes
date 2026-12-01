@@ -2,7 +2,7 @@
 
 ## Team development setup
 
-Use Docker Compose to run the frontend, backend, and databases together. Docker provides Node.js, Java, PostgreSQL, and the build tools, so you do not need to install them separately to run the project.
+Use Docker Compose to run the frontend, backend, and development database together. Docker provides Node.js, Java, PostgreSQL, and the build tools, so you do not need to install them separately to run the project. A separate test database is available when needed.
 
 | Component | Stack |
 | --- | --- |
@@ -47,6 +47,8 @@ cp .env.sample .env
 
 In Windows PowerShell, use `Copy-Item .env.sample .env`. Set both passwords in `.env` before initializing fresh databases. Git ignores `.env` and other `.env.*` files except `.env.sample`. Keep real credentials in the ignored file.
 
+`DATABASE_URL` is the full JDBC connection URL passed directly to the backend. The sample connects to the local Docker database. `DATABASE_NAME` tells PostgreSQL which local database to create. If you change that name, also update the database name at the end of `DATABASE_URL`. If you already have a `.env` from an earlier version, add the `DATABASE_URL` entry from `.env.sample` and match it to your database name.
+
 If you already have a PostgreSQL volume, keep its existing credentials in `.env`. Changing the file does not rotate a password stored in PostgreSQL. To change that password, run an explicit `ALTER ROLE` through an authenticated database connection, then update `.env` to match.
 
 Stop any frontend or backend servers you previously started outside Docker, then run:
@@ -55,7 +57,7 @@ Stop any frontend or backend servers you previously started outside Docker, then
 docker compose up
 ```
 
-The first start downloads container images, Node dependencies, Maven, and Java dependencies. It can take several minutes and requires internet access. The backend waits for the development and test PostgreSQL services to be healthy. Wait for Vite's ready message and Spring Boot's `Started BackendApplication` message.
+The first start downloads container images, Node dependencies, Maven, and Java dependencies. It can take several minutes and requires internet access. The backend waits for the development PostgreSQL service to be healthy. The test database does not start by default and is not required to run the app. Wait for Vite's ready message and Spring Boot's `Started BackendApplication` message.
 
 | Application | Local address |
 | --- | --- |
@@ -100,10 +102,13 @@ With the services running, use a second terminal in the project root:
 ```sh
 docker compose exec frontend npm run lint
 docker compose exec frontend npm run build
+docker compose up -d --wait database-test
 docker compose exec backend sh ./mvnw test
 ```
 
-These use the container tools; no local Node or Java installation is required. Backend tests cover application startup, registration, and sessions. The `test` profile uses the separate `database-test` PostgreSQL service with its own credentials and recreates its schema for each integration test class. The test service stores data in memory and discards it when the container stops.
+These use the container tools; no local Node or Java installation is required. Explicitly starting `database-test` enables that service's Compose `test` profile and waits for it to be healthy. To start the entire stack including the test database, use `docker compose --profile test up -d --wait`.
+
+Backend tests cover application startup, registration, and sessions. Spring's separate `test` profile selects the test database credentials and recreates the schema for each integration test class. The test service stores data in memory and discards it when the container stops. Stop it after testing with `docker compose stop database-test`. To remove the entire stack including the optional test service, use `docker compose --profile test down`.
 
 Run one backend test process at a time. Host and container test runs share the test database, so concurrent runs can reset each other's schema.
 
@@ -112,7 +117,7 @@ Run one backend test process at a time. Host and container test runs share the t
 Install Java 25 and create `.env` as described above. If the backend container is running, stop it with `docker compose stop backend` to free port 8080. Then run these commands from the repository root in a POSIX shell:
 
 ```sh
-docker compose up -d database database-test
+docker compose up -d --wait database
 set -a
 . ./.env
 set +a
@@ -124,6 +129,7 @@ sh ./mvnw spring-boot:run
 Spring does not load `.env` automatically. Each host terminal must export the settings it needs. To run backend tests from another terminal, use these commands from the repository root:
 
 ```sh
+docker compose up -d --wait database-test
 set -a
 . ./.env
 set +a
@@ -147,14 +153,13 @@ The hostname `backend` is internal to Docker. Use the localhost addresses above 
 
 The `database` Compose service runs development PostgreSQL. Its `postgres_data` named volume stores data at `/var/lib/postgresql/data`. Hibernate updates the development schema when the backend starts.
 
-Use [.env.sample](.env.sample) as the reference for local database names and credential settings. Compose reads your root `.env` and requires every listed setting. The `database` service binds to `localhost:5432`, and `database-test` binds to `localhost:5433`.
+Use [.env.sample](.env.sample) as the reference for local database names and credential settings. Compose reads your root `.env` and requires every listed setting. The `database` service binds to `localhost:5432`. The optional `database-test` service binds to `localhost:5433` when started.
 
-Both ports bind only to the host's loopback interface. Inside Docker, the backend uses the service names `database` and `database-test` on port 5432. Compose builds the JDBC URLs from the database names and supplies separate `DATABASE_*` and `TEST_DATABASE_*` settings.
+Both ports bind only to the host's loopback interface. Inside Docker, the backend uses the service names `database` and `database-test` on port 5432. Compose passes `DATABASE_URL` from `.env` directly to the backend and builds the separate test JDBC URL from `TEST_DATABASE_NAME`. `DATABASE_NAME` only sets the local PostgreSQL database name; it does not build or override `DATABASE_URL`.
 
 - Each teammate has their own local PostgreSQL volume.
 - Container restarts and `docker compose down` preserve the database.
 - **Do not add `-v` to `docker compose down` unless you intend to delete the database and the other named volumes.**
-- Existing SQLite accounts are not imported automatically. The old `database` named volume remains declared but unmounted, so its SQLite file is retained. Keep any existing `backend/data` SQLite files until you decide whether to migrate those accounts.
 - Share schema and sample-data scripts through Git as they are implemented. Working database files are not committed.
 
 Docker also keeps frontend dependencies, Maven downloads, and backend build output in separate volumes. Your host's existing `node_modules` and `target` folders are not used by these containers.
@@ -191,7 +196,8 @@ Follow the official [Supabase Spring Boot guide](https://supabase.com/docs/guide
 | Compose reports `Set ... in .env` | Copy `.env.sample` to `.env` if needed and fill in the named setting. |
 | PostgreSQL rejects the password after an `.env` change | Use the credentials stored in the existing volume, or update the database role's password and `.env` together. |
 | Port 5173, 8080, 5432, or 5433 is already allocated | Stop the old local server or other container using that port, then retry. |
-| Backend waits for PostgreSQL or cannot connect | Check `docker compose ps` and `docker compose logs database database-test`. Both databases must be healthy. |
+| Backend waits for PostgreSQL or cannot connect | Check `docker compose ps` and `docker compose logs database`. Only the development database is required for the app. |
+| Backend tests cannot connect to PostgreSQL | Run `docker compose up -d --wait database-test`, then check `docker compose logs database-test`. |
 | Frontend appears before backend is ready | Wait for Spring Boot's startup message; inspect `docker compose logs backend` if it exits. |
 | `/api/...` returns 404 | Confirm that the backend implements that exact route. Registration uses `POST /api/auth/register`. |
 | `npm ci` reports a lockfile mismatch | Ensure `package.json` and `package-lock.json` came from the same dependency update. |
