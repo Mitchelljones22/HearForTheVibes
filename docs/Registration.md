@@ -28,6 +28,44 @@ The form displays field errors beside inputs and general errors above the form. 
 
 ## Verification
 
-Run `docker compose exec backend sh ./mvnw test`, `docker compose exec frontend npm run build`, and `docker compose exec frontend npm run lint` from the repository root. With local Java 25 and Node installed, run Maven tests from `backend` and the npm checks from `frontend`.
+Before the first start, run `cp .env.sample .env` from the repository root and set both local passwords. In Windows PowerShell, use `Copy-Item .env.sample .env`. If a development volume already exists, use its existing credentials. Start the stack with `docker compose up -d`, then run these checks:
 
-Backend tests use SQLite files under `backend/target` and never reset the development database. Coverage includes persistence, normalization, required fields, each password rule, email and phone duplicates, competing inserts, salted password verification, and password redaction in responses and application logs.
+```sh
+docker compose up -d --wait database-test
+docker compose exec backend sh ./mvnw test
+docker compose exec frontend npm run build
+docker compose exec frontend npm run lint
+```
+
+To run Maven on the host with Java 25, use these commands from the repository root in a POSIX shell:
+
+```sh
+docker compose up -d --wait database-test
+set -a
+. ./.env
+set +a
+cd backend
+sh ./mvnw test
+```
+
+Spring does not load `.env` automatically. Export its settings in each host terminal. With local Node installed, run the npm checks from `frontend`.
+
+The `database-test` service belongs to Compose's optional `test` profile and does not start during normal development. The explicit startup command above starts it and waits for it to be healthy. Stop it after testing with `docker compose stop database-test`, or remove the entire stack including the test service with `docker compose --profile test down`.
+
+Backend integration tests activate Spring's separate `test` profile and connect to the `database-test` PostgreSQL service. This profile uses `create-drop` and closes each integration test class's Spring context before the next class starts. Tests cover persistence, generated IDs, normalization, required fields, each password rule, email and phone duplicates, competing inserts, salted password verification, and password redaction. Direct repository saves verify PostgreSQL's unique constraints and successful reads and writes after a rejected duplicate.
+
+Run one backend test process at a time. Host and container runs share the test database and can reset each other's schema if run concurrently.
+
+## PostgreSQL configuration
+
+The development database runs PostgreSQL 17 in the `database` Compose service. [.env.sample](../.env.sample) defines the local settings to copy into your ignored root `.env`. Compose passes the full `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD` directly to the backend. `DATABASE_NAME` only names the local database PostgreSQL creates; keep it matched to the database name in `DATABASE_URL`. Existing `.env` files must include the new explicit URL setting. A host backend requires those variables too, with `localhost` in its URL instead of Docker's `database` hostname. See [the host setup commands](../README.md#run-the-backend-from-your-host) to export them.
+
+Tests require `TEST_DATABASE_USERNAME` and `TEST_DATABASE_PASSWORD`. Their default URL connects to `TEST_DATABASE_NAME` on `localhost:5433`. Compose supplies `TEST_DATABASE_URL` with the internal service name `database-test` on port 5432. The database names and credentials come from `.env`.
+
+Point `TEST_DATABASE_*` only at a disposable database because tests delete and recreate its schema. Use these custom environment variables instead of `SPRING_DATASOURCE_*`, which take precedence over the test profile. With the supplied settings, development and tests use separate PostgreSQL servers and credentials.
+
+The `postgres_data` named volume preserves development accounts across backend restarts and `docker compose down`. The test service uses memory storage and discards its data when the container stops. Do not run `docker compose down -v` if you need to retain local data.
+
+Changing `.env` does not rotate credentials stored in an existing PostgreSQL volume. Keep the existing values, or run an explicit `ALTER ROLE` through an authenticated connection and update `.env` to match.
+
+Production uses hosted Supabase PostgreSQL. Follow [the Supabase setup](../README.md#connect-a-hosted-backend-to-supabase) to configure the backend's environment and create the `app` schema before startup. Application user records and password hashes belong in `app`, outside the default exposed `public` schema. Keep `app` out of Supabase's exposed schemas, and never run tests against production.
