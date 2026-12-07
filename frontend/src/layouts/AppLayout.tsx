@@ -3,6 +3,8 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { APP_NAME } from '../config';
 import AssistantWidget from '../components/AssistantWidget';
+import AddSubscriptionDialog, { type SubscriptionDraft } from '../components/dashboard/AddSubscriptionDialog';
+import type { AppLayoutContext } from './appLayoutContext';
 import { ChartIcon, GridIcon, LogoIcon, PlusIcon, SettingsIcon } from '../components/icons';
 import type { CurrentUser } from '../types/subscription';
 
@@ -76,6 +78,9 @@ export default function AppLayout() {
   const { auth } = useAuth();
   // Message for placeholder buttons whose pages don't exist yet.
   const [notice, setNotice] = useState('');
+  // The Add subscription form while it's open; `key` makes each open start from a fresh form.
+  const [addForm, setAddForm] = useState<{ key: number; draft?: SubscriptionDraft } | null>(null);
+  const [subscriptionsVersion, setSubscriptionsVersion] = useState(0);
 
   useEffect(() => {
     if (!notice) return;
@@ -90,16 +95,20 @@ export default function AppLayout() {
   // Placeholders: these buttons work but only show a "coming soon" message.
   const comingSoon = (what: string) => () => setNotice(`${what} is coming soon.`);
 
+  const openAddForm = (draft?: SubscriptionDraft) =>
+    setAddForm((prev) => ({ key: (prev?.key ?? 0) + 1, draft }));
+  const outletContext: AppLayoutContext = { openAddForm, subscriptionsVersion };
+
   return (
     <div className="min-h-screen bg-slate-50 md:flex">
       {/* Pinned to the window height, so Settings and Sign out stay visible without scrolling. */}
       <aside className="hidden w-72 shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-white px-5 py-6 md:sticky md:top-0 md:flex md:h-screen">
         <Brand />
 
-        <button type="button" onClick={comingSoon('Adding and removing subscriptions')}
+        <button type="button" onClick={() => openAddForm()}
                 className={`mt-7 flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 ${focusRing}`}>
           <PlusIcon className="h-4 w-4" />
-          Add / remove subscriptions
+          Add subscription
         </button>
 
         <nav aria-label="Main" className="mt-6">
@@ -146,7 +155,7 @@ export default function AppLayout() {
         </nav>
 
         <main className="flex-1 px-4 pb-24 pt-2 sm:px-8 md:pb-12">
-          <Outlet />
+          <Outlet context={outletContext} />
         </main>
       </div>
 
@@ -156,6 +165,15 @@ export default function AppLayout() {
           <p className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm text-white shadow-lg">{notice}</p>
         )}
       </div>
+
+      {addForm && (
+        <AddSubscriptionDialog
+          key={addForm.key}
+          draft={addForm.draft}
+          onClose={() => setAddForm(null)}
+          onCreated={() => setSubscriptionsVersion((v) => v + 1)}
+        />
+      )}
 
       <AssistantWidget />
     </div>

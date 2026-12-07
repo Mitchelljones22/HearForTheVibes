@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getSubscriptions, updateSubscriptionStatus } from '../api/subscriptions';
 import { ClockIcon, LayersIcon, WalletIcon } from '../components/icons';
 import StatCard from '../components/dashboard/StatCard';
 import SubscriptionTable from '../components/dashboard/SubscriptionTable';
+import BankConnection from '../components/plaid/BankConnection';
+import { useAppLayout } from '../layouts/appLayoutContext';
 import { daysUntil, formatShortDate } from '../lib/dates';
 import { computeStats, formatCurrency } from '../lib/subscriptionStats';
 import type { Subscription, SubscriptionStatus } from '../types/subscription';
@@ -23,6 +25,7 @@ export default function Dashboard() {
   const [pendingId, setPendingId] = useState<number | null>(null);
   const [actionError, setActionError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
+  const { openAddForm, subscriptionsVersion } = useAppLayout();
 
   useEffect(() => {
     let ignore = false;
@@ -32,7 +35,7 @@ export default function Dashboard() {
         if (!ignore) setState({ status: 'error', message: err instanceof Error ? err.message : 'Something went wrong.' });
       });
     return () => { ignore = true; };
-  }, [reloadKey]);
+  }, [reloadKey, subscriptionsVersion]);
 
   const stats = useMemo(
     () => (state.status === 'ready' ? computeStats(state.subscriptions) : null),
@@ -54,17 +57,31 @@ export default function Dashboard() {
     }
   }
 
-  function retry() {
+  const retry = useCallback(() => {
     setState({ status: 'loading' });
     setReloadKey((k) => k + 1);
-  }
+  }, []);
 
   return (
     <div className="mx-auto max-w-6xl">
-      <div className="mt-2">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
-        <p className="mt-1 text-sm text-slate-500">Your current subscription spend and upcoming renewals.</p>
+      <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
+          <p className="mt-1 text-sm text-slate-500">Your current subscription spend and upcoming renewals.</p>
+        </div>
+        {/* Phones only: on wider screens the sidebar has this button. */}
+        <button type="button" onClick={() => openAddForm()}
+                className="self-start md:hidden rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:self-auto">
+          Add subscription
+        </button>
       </div>
+
+      <BankConnection
+        subscriptions={state.status === 'ready' ? state.subscriptions : []}
+        onAdd={openAddForm}
+        refreshKey={subscriptionsVersion}
+        onChanged={retry}
+      />
 
       {state.status === 'loading' && (
         <p role="status" className="mt-10 text-sm text-slate-500">Loading your subscriptions…</p>
