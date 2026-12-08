@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { changePassword, ProfileError, setTwoFactor } from '../../api/profile';
+import { changePassword, ProfileError, SessionEndedError, setTwoFactor } from '../../api/profile';
+import { useAuth } from '../../auth/useAuth';
 import { daysUntil, formatDate } from '../../lib/dates';
 import type { UserProfile } from '../../types/profile';
 import { LockIcon } from '../icons';
+import EmailResetLink from './EmailResetLink';
 import ProfileSection from './ProfileSection';
 import Toggle from './Toggle';
 import {
@@ -55,6 +57,7 @@ type Props = {
 };
 
 export default function SecuritySection({ profile, onUpdated }: Props) {
+  const { signOut } = useAuth();
   const [editing, setEditing] = useState(false);
   const [values, setValues] = useState(emptyValues);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -107,6 +110,11 @@ export default function SecuritySection({ profile, onUpdated }: Props) {
       setValues(emptyValues);
       setMessage('Your password was changed.');
     } catch (err) {
+      if (err instanceof SessionEndedError) {
+        // The backend already ended the session; this sends the user to the sign-in page.
+        await signOut();
+        return;
+      }
       setErrors(err instanceof ProfileError ? err.errors : { form: 'Your password could not be changed. Try again.' });
     } finally {
       setSaving(false);
@@ -172,7 +180,10 @@ export default function SecuritySection({ profile, onUpdated }: Props) {
         {editing && (
           <form onSubmit={handleSubmit} noValidate className="space-y-4 border-t border-slate-200 p-4">
             {errors.form && <p role="alert" className={errorNote}>{errors.form}</p>}
-            {field('currentPassword', 'Current password', 'current-password')}
+            <div>
+              {field('currentPassword', 'Current password', 'current-password')}
+              <EmailResetLink email={profile.email} />
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               {field('newPassword', 'New password', 'new-password',
                 '8+ characters with upper and lowercase letters, a number and a symbol.')}

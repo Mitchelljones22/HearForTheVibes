@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { PasswordResetError, requestPasswordReset } from '../api/passwordReset';
 import AuthLayout from '../components/AuthLayout';
 
 function ErrorText({ id, message }: { id: string; message?: string }) {
@@ -53,34 +54,19 @@ export default function ForgotPassword() {
       return;
     }
 
-    // Send request to backend.
-    // Contract: POST /api/auth/forgot-password
-    //   body   { email }
-    //   200    always returned for a well-formed request, whether or not the
-    //          email is registered (the UI must never reveal which)
-    //   429    too many reset requests (rate limited)
+    // The backend answers the same way whether or not the email has an account,
+    // so this page never reveals which.
     setSubmitting(true);
     setFormError(null);
     try {
-      const res = await fetch('/api/auth/forgot-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      });
-
-      if (res.status === 429) {
-        setFormError('Too many reset requests. Please wait a few minutes and try again.');
-        return;
-      }
-
-      if (!res.ok) {
-        setFormError('Something went wrong. Please try again.');
-        return;
-      }
-
+      await requestPasswordReset(email);
       setSent(true);
-    } catch {
-      setFormError('Could not reach the server.');
+    } catch (err) {
+      if (err instanceof PasswordResetError && err.errors.email) {
+        setError(err.errors.email);
+      } else {
+        setFormError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      }
     } finally {
       setSubmitting(false);
     }

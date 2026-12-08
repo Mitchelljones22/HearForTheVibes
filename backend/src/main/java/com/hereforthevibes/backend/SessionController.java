@@ -53,12 +53,7 @@ public class SessionController {
                     Map.of("form", "Incorrect email or password.")));
         }
 
-        // Throw away any existing session and start a fresh one, so a session ID
-        // planted before login can't be reused after it (session fixation).
-        HttpSession existing = httpRequest.getSession(false);
-        if (existing != null) existing.invalidate();
-        httpRequest.getSession(true).setAttribute(USER_ID, user.get().getId());
-
+        SessionUser.start(httpRequest, user.get());
         return ResponseEntity.ok(UserResponse.from(user.get()));
     }
 
@@ -80,8 +75,7 @@ public class SessionController {
 
     @PostMapping("/api/auth/logout")
     public ResponseEntity<Void> logout(HttpServletRequest httpRequest) {
-        HttpSession session = httpRequest.getSession(false);
-        if (session != null) session.invalidate();
+        SessionUser.end(httpRequest);
         return ResponseEntity.noContent().build();
     }
 

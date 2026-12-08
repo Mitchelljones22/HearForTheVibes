@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { PasswordResetError, resetPassword } from '../api/passwordReset';
 import AuthLayout from '../components/AuthLayout';
 
 function EyeIcon({ open }: { open: boolean }) {
@@ -27,6 +28,7 @@ function ErrorText({ id, message }: { id: string; message?: string }) {
 
 function validatePassword(value: string): string | null {
   if (value.length < 8) return 'Password must be at least 8 characters.';
+  if (value.length > 1024) return 'Password must be at most 1024 characters.';
   if (!/[A-Z]/.test(value)) return 'Password must include an uppercase letter.';
   if (!/[a-z]/.test(value)) return 'Password must include a lowercase letter.';
   if (!/[0-9]/.test(value)) return 'Password must include a number.';
@@ -39,7 +41,13 @@ type FormErrors = Partial<Record<FieldName | 'form', string>>;
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams();
-  const token = searchParams.get('token');
+  const navigate = useNavigate();
+  // Read the token once, then take it out of the address bar so it doesn't stay in
+  // the browser history or get copied along with the URL.
+  const [token] = useState(() => searchParams.get('token'));
+  useEffect(() => {
+    if (searchParams.has('token')) navigate('/resetpassword', { replace: true });
+  }, [searchParams, navigate]);
 
   const [values, setValues] = useState({ password: '', confirmPassword: '' });
   const [errors, setErrors] = useState<FormErrors>({});
@@ -97,33 +105,20 @@ export default function ResetPassword() {
       return;
     }
 
-    // Send new password to backend.
-    // Contract: POST /api/auth/reset-password
-    //   body   { token, password }
-    //   400    token expired, invalid, or already used
-    //   errors { errors: { fieldName: "message" } }
     setSubmitting(true);
     try {
-      const res = await fetch('/api/auth/reset-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, password: values.password }),
-      });
-
-      if (res.status === 400) {
-        setTokenInvalid(true);
-        return;
-      }
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => null);
-        setErrors(data?.errors ?? { form: 'Password reset failed. Try again.' });
-        return;
-      }
-
+      await resetPassword(token ?? '', values.password);
       setDone(true);
-    } catch {
-      setErrors({ form: 'Could not reach the server.' });
+    } catch (err) {
+      if (err instanceof PasswordResetError && err.invalidLink) {
+        setTokenInvalid(true);
+      } else if (err instanceof PasswordResetError) {
+        // For example "Choose a password different from your current one."
+        setErrors(err.errors);
+        if (err.errors.password) document.getElementById('password')?.focus();
+      } else {
+        setErrors({ form: 'Password reset failed. Try again.' });
+      }
     } finally {
       setSubmitting(false);
     }

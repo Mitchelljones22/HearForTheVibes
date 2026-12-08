@@ -10,7 +10,7 @@ Use Docker Compose to run the frontend, backend, and development database togeth
 | Backend | Java 25, Spring Boot 4.1.1, Maven Wrapper |
 | Database | PostgreSQL 17, stored in a persistent Docker volume |
 
-This configuration is for local development. The registration form creates accounts through the Spring Boot API. See [Registration](docs/Registration.md) for the request format, validation rules, and code walkthrough.
+This configuration is for local development. The registration form creates accounts through the Spring Boot API. See [Registration](docs/Registration.md) for the request format, validation rules, and code walkthrough, and [Password Reset](docs/Password-Reset.md) for the forgot-password and change-password flows.
 
 ## 1. Install the prerequisites
 
@@ -63,6 +63,7 @@ The first start downloads container images, Node dependencies, Maven, and Java d
 | --- | --- |
 | Frontend | [http://localhost:5173](http://localhost:5173) |
 | Backend | [http://localhost:8080](http://localhost:8080) |
+| Mailpit (emails sent by the app, such as password reset links) | [http://localhost:8025](http://localhost:8025) |
 
 The frontend displays the registration form. A 404 at the backend's root address is expected; the registration endpoint is `POST /api/auth/register`. Check the backend startup logs to confirm it is running.
 
@@ -108,7 +109,7 @@ docker compose exec backend sh ./mvnw test
 
 These use the container tools; no local Node or Java installation is required. Explicitly starting `database-test` enables that service's Compose `test` profile and waits for it to be healthy. To start the entire stack including the test database, use `docker compose --profile test up -d --wait`.
 
-Backend tests cover application startup, registration, and sessions. Spring's separate `test` profile selects the test database credentials and recreates the schema for each integration test class. The test service stores data in memory and discards it when the container stops. Stop it after testing with `docker compose stop database-test`. To remove the entire stack including the optional test service, use `docker compose --profile test down`.
+Backend tests cover application startup, registration, sessions, password reset and change, subscriptions, and Plaid. Spring's separate `test` profile selects the test database credentials and recreates the schema for each integration test class. The test service stores data in memory and discards it when the container stops. Stop it after testing with `docker compose stop database-test`. To remove the entire stack including the optional test service, use `docker compose --profile test down`.
 
 Run one backend test process at a time. Host and container test runs share the test database, so concurrent runs can reset each other's schema.
 

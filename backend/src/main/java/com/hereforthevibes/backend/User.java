@@ -3,6 +3,9 @@ package com.hereforthevibes.backend;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+
 @Entity
 @Table(
         name = "users",
@@ -33,6 +36,12 @@ public class User {
     @Column(unique = true)
     private String phoneNumber;
 
+    // When the password was last set. Logged-in sessions remember this value and stop
+    // working once it changes, which signs out every other device after a password change.
+    // Null for accounts created before this column existed.
+    @JsonIgnore
+    private Instant passwordChangedAt;
+
     public User() {
     }
 
@@ -43,6 +52,7 @@ public class User {
         this.email = email;
         this.passwordHash = passwordHash;
         this.phoneNumber = phoneNumber;
+        this.passwordChangedAt = now();
     }
 
     public Long getId() {
@@ -77,8 +87,14 @@ public class User {
         return passwordHash;
     }
 
-    public void setPasswordHash(String passwordHash) {
-        this.passwordHash = passwordHash;
+    /** Replaces the password hash and records the time, which ends the user's other sessions. */
+    public void changePassword(String newPasswordHash) {
+        this.passwordHash = newPasswordHash;
+        this.passwordChangedAt = now();
+    }
+
+    public Instant getPasswordChangedAt() {
+        return passwordChangedAt;
     }
 
     public String getPhoneNumber() {
@@ -87,5 +103,11 @@ public class User {
 
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
+    }
+
+    // Millisecond precision survives the round trip through PostgreSQL unchanged,
+    // so the value stored in a session compares equal to the value read back later.
+    private static Instant now() {
+        return Instant.now().truncatedTo(ChronoUnit.MILLIS);
     }
 }
