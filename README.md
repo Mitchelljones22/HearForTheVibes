@@ -144,6 +144,24 @@ The backend requires `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD
 
 The test profile uses `create-drop`, which deletes and recreates tables. Point `TEST_DATABASE_*` only at a disposable test database. Use these custom environment variables instead of `SPRING_DATASOURCE_*`, which override the test profile and can send tests to the development database.
 
+## Backend layout
+
+Backend code is grouped by feature under `backend/src/main/java/com/hereforthevibes/backend`. Tests mirror these folders under `backend/src/test`.
+
+| Folder | Contents |
+| --- | --- |
+| `auth` | Registration, login, logout, and the session classes (`SessionUser`, `SessionValidationInterceptor`) |
+| `password` | Forgot password, reset password, reset tokens, and the password encoder. See [Password Reset](docs/Password-Reset.md) |
+| `profile` | The signed-in user's account settings (`ProfileController`) |
+| `user` | The `User` entity, its repository, and `UserResponse` |
+| `plaid` | Bank linking and subscription detection through Plaid |
+| `subscription` | The user's tracked subscriptions |
+| `mail` | `AccountMailer`, which writes and sends emails |
+| `common` | Shared helpers: validation annotations, error responses, `RateLimiter` |
+| `config` | Spring settings that belong to no single feature |
+
+A feature folder only reaches into another folder through its public classes. Put new code in the folder for its feature rather than the top level.
+
 ## Frontend-to-backend requests
 
 Use relative paths beginning with `/api` in frontend requests. Vite forwards these requests to `http://backend:8080` inside Docker and preserves the path. For example, a frontend request to `/api/example` needs a corresponding backend route at `/api/example`.

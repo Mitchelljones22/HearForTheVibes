@@ -59,6 +59,8 @@ All three endpoints return `503` with a `form` message when the database is unav
 
 ## Code walkthrough
 
+Most classes are in the `password` package. `SessionUser` and `SessionValidationInterceptor` are in `auth`, `ProfileController` is in `profile`, `AccountMailer` is in `mail`, and `RateLimiter` is in `common`.
+
 | Class | Responsibility |
 | --- | --- |
 | `PasswordResetController`, `ProfileController` | HTTP only: validation, rate limits, status codes, session updates |
