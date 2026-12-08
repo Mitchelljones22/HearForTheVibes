@@ -12,7 +12,8 @@ export type SubscriptionCategory =
   | 'cloud'
   | 'productivity'
   | 'entertainment'
-  | 'communication';
+  | 'communication'
+  | 'other';
 
 export interface Subscription {
   id: number;
@@ -25,7 +26,12 @@ export interface Subscription {
   /** Next charge date as an ISO date string (YYYY-MM-DD), no time zone. */
   nextRenewalDate: string;
   status: SubscriptionStatus;
+  /** Plaid's ID for the bank charge this was added from; null for manual entries. */
+  plaidStreamId?: string | null;
 }
+
+/** Body of POST /api/subscriptions: everything except the server-assigned id and status. */
+export type NewSubscription = Omit<Subscription, 'id' | 'status'>;
 
 export interface CurrentUser {
   id: number;

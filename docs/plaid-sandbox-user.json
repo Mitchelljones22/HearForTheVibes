@@ -1,0 +1,781 @@
+{
+  "roll_dates_forward": true,
+  "override_accounts": [
+    {
+      "type": "depository",
+      "subtype": "checking",
+      "transactions": [
+        {
+          "date_transacted": "2026-05-31",
+          "date_posted": "2026-05-31",
+          "amount": 84.12,
+          "description": "KROGER #123",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-06-01",
+          "date_posted": "2026-06-01",
+          "amount": 20.0,
+          "description": "OPENAI CHATGPT SUBSCR",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-06-03",
+          "date_posted": "2026-06-03",
+          "amount": 15.49,
+          "description": "NETFLIX.COM",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-06-03",
+          "date_posted": "2026-06-03",
+          "amount": 19.28,
+          "description": "CHIPOTLE",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-06-05",
+          "date_posted": "2026-06-05",
+          "amount": 10.0,
+          "description": "NOTION LABS",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-06-06",
+          "date_posted": "2026-06-06",
+          "amount": 31.6,
+          "description": "AMAZON MKTPLACE",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-06-07",
+          "date_posted": "2026-06-07",
+          "amount": 11.99,
+          "description": "SPOTIFY USA",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-06-10",
+          "date_posted": "2026-06-10",
+          "amount": 38.9,
+          "description": "QUIKTRIP",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-06-10",
+          "date_posted": "2026-06-10",
+          "amount": 40.0,
+          "description": "GITHUB INC",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-06-12",
+          "date_posted": "2026-06-12",
+          "amount": 15.0,
+          "description": "FIGMA MONTHLY",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-06-13",
+          "date_posted": "2026-06-13",
+          "amount": 89.6,
+          "description": "KROGER #123",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-06-15",
+          "date_posted": "2026-06-15",
+          "amount": 29.0,
+          "description": "AMAZON WEB SERVICES",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-06-17",
+          "date_posted": "2026-06-17",
+          "amount": 22.99,
+          "description": "ADOBE PHOTOSHOP",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-06-19",
+          "date_posted": "2026-06-19",
+          "amount": 8.75,
+          "description": "SLACK TECHNOLOGIES",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-06-20",
+          "date_posted": "2026-06-20",
+          "amount": 6.45,
+          "description": "STARBUCKS",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-06-21",
+          "date_posted": "2026-06-21",
+          "amount": 15.99,
+          "description": "ZOOM.US",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-06-23",
+          "date_posted": "2026-06-23",
+          "amount": 44.38,
+          "description": "QUIKTRIP",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-06-24",
+          "date_posted": "2026-06-24",
+          "amount": 17.99,
+          "description": "HULU",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-06-26",
+          "date_posted": "2026-06-26",
+          "amount": 13.99,
+          "description": "DISNEY PLUS",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-06-30",
+          "date_posted": "2026-06-30",
+          "amount": 63.21,
+          "description": "WALMART SUPERCENTER",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-07-01",
+          "date_posted": "2026-07-01",
+          "amount": 20.0,
+          "description": "OPENAI CHATGPT SUBSCR",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-07-03",
+          "date_posted": "2026-07-03",
+          "amount": 11.93,
+          "description": "STARBUCKS",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-07-03",
+          "date_posted": "2026-07-03",
+          "amount": 15.49,
+          "description": "NETFLIX.COM",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-07-05",
+          "date_posted": "2026-07-05",
+          "amount": 10.0,
+          "description": "NOTION LABS",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-07-07",
+          "date_posted": "2026-07-07",
+          "amount": 11.99,
+          "description": "SPOTIFY USA",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-07-07",
+          "date_posted": "2026-07-07",
+          "amount": 42.67,
+          "description": "SHELL OIL",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-07-10",
+          "date_posted": "2026-07-10",
+          "amount": 40.0,
+          "description": "GITHUB INC",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-07-10",
+          "date_posted": "2026-07-10",
+          "amount": 52.67,
+          "description": "TARGET",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-07-12",
+          "date_posted": "2026-07-12",
+          "amount": 15.0,
+          "description": "FIGMA MONTHLY",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-07-13",
+          "date_posted": "2026-07-13",
+          "amount": 68.69,
+          "description": "WALMART SUPERCENTER",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-07-15",
+          "date_posted": "2026-07-15",
+          "amount": 29.0,
+          "description": "AMAZON WEB SERVICES",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-07-17",
+          "date_posted": "2026-07-17",
+          "amount": 22.99,
+          "description": "ADOBE PHOTOSHOP",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-07-17",
+          "date_posted": "2026-07-17",
+          "amount": 28.86,
+          "description": "AMAZON MKTPLACE",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-07-19",
+          "date_posted": "2026-07-19",
+          "amount": 8.75,
+          "description": "SLACK TECHNOLOGIES",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-07-20",
+          "date_posted": "2026-07-20",
+          "amount": 41.3,
+          "description": "SHELL OIL",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-07-21",
+          "date_posted": "2026-07-21",
+          "amount": 15.99,
+          "description": "ZOOM.US",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-07-24",
+          "date_posted": "2026-07-24",
+          "amount": 17.99,
+          "description": "HULU",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-07-26",
+          "date_posted": "2026-07-26",
+          "amount": 13.99,
+          "description": "DISNEY PLUS",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-07-27",
+          "date_posted": "2026-07-27",
+          "amount": 15.17,
+          "description": "CHIPOTLE",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-07-30",
+          "date_posted": "2026-07-30",
+          "amount": 27.49,
+          "description": "AMAZON MKTPLACE",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-08-01",
+          "date_posted": "2026-08-01",
+          "amount": 20.0,
+          "description": "OPENAI CHATGPT SUBSCR",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-08-03",
+          "date_posted": "2026-08-03",
+          "amount": 15.49,
+          "description": "NETFLIX.COM",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-08-05",
+          "date_posted": "2026-08-05",
+          "amount": 10.0,
+          "description": "NOTION LABS",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-08-06",
+          "date_posted": "2026-08-06",
+          "amount": 85.49,
+          "description": "KROGER #123",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-08-07",
+          "date_posted": "2026-08-07",
+          "amount": 11.99,
+          "description": "SPOTIFY USA",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-08-09",
+          "date_posted": "2026-08-09",
+          "amount": 13.8,
+          "description": "CHIPOTLE",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-08-10",
+          "date_posted": "2026-08-10",
+          "amount": 40.0,
+          "description": "GITHUB INC",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-08-12",
+          "date_posted": "2026-08-12",
+          "amount": 15.0,
+          "description": "FIGMA MONTHLY",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-08-13",
+          "date_posted": "2026-08-13",
+          "amount": 9.19,
+          "description": "STARBUCKS",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-08-15",
+          "date_posted": "2026-08-15",
+          "amount": 29.0,
+          "description": "AMAZON WEB SERVICES",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-08-16",
+          "date_posted": "2026-08-16",
+          "amount": 40.27,
+          "description": "QUIKTRIP",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-08-17",
+          "date_posted": "2026-08-17",
+          "amount": 22.99,
+          "description": "ADOBE PHOTOSHOP",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-08-19",
+          "date_posted": "2026-08-19",
+          "amount": 8.75,
+          "description": "SLACK TECHNOLOGIES",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-08-21",
+          "date_posted": "2026-08-21",
+          "amount": 15.99,
+          "description": "ZOOM.US",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-08-23",
+          "date_posted": "2026-08-23",
+          "amount": 65.95,
+          "description": "WALMART SUPERCENTER",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-08-24",
+          "date_posted": "2026-08-24",
+          "amount": 17.99,
+          "description": "HULU",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-08-26",
+          "date_posted": "2026-08-26",
+          "amount": 7.82,
+          "description": "STARBUCKS",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-08-26",
+          "date_posted": "2026-08-26",
+          "amount": 13.99,
+          "description": "DISNEY PLUS",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-09-01",
+          "date_posted": "2026-09-01",
+          "amount": 20.0,
+          "description": "OPENAI CHATGPT SUBSCR",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-09-02",
+          "date_posted": "2026-09-02",
+          "amount": 55.41,
+          "description": "TARGET",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-09-03",
+          "date_posted": "2026-09-03",
+          "amount": 15.49,
+          "description": "NETFLIX.COM",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-09-05",
+          "date_posted": "2026-09-05",
+          "amount": 10.0,
+          "description": "NOTION LABS",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-09-05",
+          "date_posted": "2026-09-05",
+          "amount": 64.58,
+          "description": "WALMART SUPERCENTER",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-09-07",
+          "date_posted": "2026-09-07",
+          "amount": 11.99,
+          "description": "SPOTIFY USA",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-09-10",
+          "date_posted": "2026-09-10",
+          "amount": 40.0,
+          "description": "GITHUB INC",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-09-12",
+          "date_posted": "2026-09-12",
+          "amount": 15.0,
+          "description": "FIGMA MONTHLY",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-09-12",
+          "date_posted": "2026-09-12",
+          "amount": 44.04,
+          "description": "SHELL OIL",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-09-15",
+          "date_posted": "2026-09-15",
+          "amount": 29.0,
+          "description": "AMAZON WEB SERVICES",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-09-15",
+          "date_posted": "2026-09-15",
+          "amount": 54.04,
+          "description": "TARGET",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-09-17",
+          "date_posted": "2026-09-17",
+          "amount": 22.99,
+          "description": "ADOBE PHOTOSHOP",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-09-19",
+          "date_posted": "2026-09-19",
+          "amount": 8.75,
+          "description": "SLACK TECHNOLOGIES",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-09-19",
+          "date_posted": "2026-09-19",
+          "amount": 17.91,
+          "description": "CHIPOTLE",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-09-21",
+          "date_posted": "2026-09-21",
+          "amount": 15.99,
+          "description": "ZOOM.US",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-09-22",
+          "date_posted": "2026-09-22",
+          "amount": 30.23,
+          "description": "AMAZON MKTPLACE",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-09-24",
+          "date_posted": "2026-09-24",
+          "amount": 17.99,
+          "description": "HULU",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-09-26",
+          "date_posted": "2026-09-26",
+          "amount": 13.99,
+          "description": "DISNEY PLUS",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-09-29",
+          "date_posted": "2026-09-29",
+          "amount": 88.23,
+          "description": "KROGER #123",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-10-01",
+          "date_posted": "2026-10-01",
+          "amount": 20.0,
+          "description": "OPENAI CHATGPT SUBSCR",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-10-02",
+          "date_posted": "2026-10-02",
+          "amount": 16.54,
+          "description": "CHIPOTLE",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-10-03",
+          "date_posted": "2026-10-03",
+          "amount": 15.49,
+          "description": "NETFLIX.COM",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-10-05",
+          "date_posted": "2026-10-05",
+          "amount": 10.0,
+          "description": "NOTION LABS",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-10-07",
+          "date_posted": "2026-10-07",
+          "amount": 11.99,
+          "description": "SPOTIFY USA",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-10-09",
+          "date_posted": "2026-10-09",
+          "amount": 43.01,
+          "description": "QUIKTRIP",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-10-10",
+          "date_posted": "2026-10-10",
+          "amount": 40.0,
+          "description": "GITHUB INC",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-10-12",
+          "date_posted": "2026-10-12",
+          "amount": 15.0,
+          "description": "FIGMA MONTHLY",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-10-12",
+          "date_posted": "2026-10-12",
+          "amount": 86.86,
+          "description": "KROGER #123",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-10-15",
+          "date_posted": "2026-10-15",
+          "amount": 29.0,
+          "description": "AMAZON WEB SERVICES",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-10-17",
+          "date_posted": "2026-10-17",
+          "amount": 22.99,
+          "description": "ADOBE PHOTOSHOP",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-10-19",
+          "date_posted": "2026-10-19",
+          "amount": 8.75,
+          "description": "SLACK TECHNOLOGIES",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-10-19",
+          "date_posted": "2026-10-19",
+          "amount": 10.56,
+          "description": "STARBUCKS",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-10-21",
+          "date_posted": "2026-10-21",
+          "amount": 15.99,
+          "description": "ZOOM.US",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-10-22",
+          "date_posted": "2026-10-22",
+          "amount": 41.64,
+          "description": "QUIKTRIP",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-10-24",
+          "date_posted": "2026-10-24",
+          "amount": 17.99,
+          "description": "HULU",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-10-26",
+          "date_posted": "2026-10-26",
+          "amount": 13.99,
+          "description": "DISNEY PLUS",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-10-26",
+          "date_posted": "2026-10-26",
+          "amount": 58.15,
+          "description": "TARGET",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-10-29",
+          "date_posted": "2026-10-29",
+          "amount": 67.32,
+          "description": "WALMART SUPERCENTER",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-11-01",
+          "date_posted": "2026-11-01",
+          "amount": 20.0,
+          "description": "OPENAI CHATGPT SUBSCR",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-11-03",
+          "date_posted": "2026-11-03",
+          "amount": 15.49,
+          "description": "NETFLIX.COM",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-11-05",
+          "date_posted": "2026-11-05",
+          "amount": 10.0,
+          "description": "NOTION LABS",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-11-05",
+          "date_posted": "2026-11-05",
+          "amount": 46.78,
+          "description": "SHELL OIL",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-11-07",
+          "date_posted": "2026-11-07",
+          "amount": 11.99,
+          "description": "SPOTIFY USA",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-11-08",
+          "date_posted": "2026-11-08",
+          "amount": 56.78,
+          "description": "TARGET",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-11-10",
+          "date_posted": "2026-11-10",
+          "amount": 40.0,
+          "description": "GITHUB INC",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-11-12",
+          "date_posted": "2026-11-12",
+          "amount": 15.0,
+          "description": "FIGMA MONTHLY",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-11-15",
+          "date_posted": "2026-11-15",
+          "amount": 29.0,
+          "description": "AMAZON WEB SERVICES",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-11-15",
+          "date_posted": "2026-11-15",
+          "amount": 32.97,
+          "description": "AMAZON MKTPLACE",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-11-17",
+          "date_posted": "2026-11-17",
+          "amount": 22.99,
+          "description": "ADOBE PHOTOSHOP",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-11-18",
+          "date_posted": "2026-11-18",
+          "amount": 45.41,
+          "description": "SHELL OIL",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-11-19",
+          "date_posted": "2026-11-19",
+          "amount": 8.75,
+          "description": "SLACK TECHNOLOGIES",
+          "currency": "USD"
+        },
+        {
+          "date_transacted": "2026-11-21",
+          "date_posted": "2026-11-21",
+          "amount": 15.99,
+          "description": "ZOOM.US",
+          "currency": "USD"
+        }
+      ]
+    }
+  ]
+}

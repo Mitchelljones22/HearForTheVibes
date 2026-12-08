@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { getSubscriptions } from '../api/subscriptions';
+import { useAppLayout } from '../layouts/appLayoutContext';
 import StatCard from '../components/dashboard/StatCard';
 import SpendTrendChart from '../components/analytics/SpendTrendChart';
 import CategoryBreakdown from '../components/analytics/CategoryBreakdown';
@@ -26,6 +27,7 @@ function Panel({ title, subtitle, children }: { title: string; subtitle: string;
 export default function Analytics() {
   const [state, setState] = useState<LoadState>({ status: 'loading' });
 
+  const { subscriptionsVersion } = useAppLayout();
   useEffect(() => {
     let ignore = false;
     getSubscriptions()
@@ -34,7 +36,7 @@ export default function Analytics() {
         if (!ignore) setState({ status: 'error', message: err instanceof Error ? err.message : 'Something went wrong.' });
       });
     return () => { ignore = true; };
-  }, []);
+  }, [subscriptionsVersion]);
 
   const data = useMemo(() => {
     if (state.status !== 'ready') return null;
