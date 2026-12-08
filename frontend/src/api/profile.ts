@@ -48,10 +48,6 @@ function sampleProfile(user: CurrentUser): UserProfile {
       priceChangeAlerts: true,
       unusualCharges: false,
     },
-    paymentMethods: [
-      { id: 1, brand: 'Visa', last4: '4242', expires: '08/28', isDefault: true },
-      { id: 2, brand: 'Mastercard', last4: '5100', expires: '02/27', isDefault: false },
-    ],
   };
 }
 

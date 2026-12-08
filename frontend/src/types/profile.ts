@@ -15,15 +15,6 @@ export interface NotificationPreferences {
   unusualCharges: boolean;
 }
 
-export interface PaymentMethod {
-  id: number;
-  brand: 'Visa' | 'Mastercard' | 'Amex' | 'Discover';
-  last4: string;
-  /** "MM/YY" */
-  expires: string;
-  isDefault: boolean;
-}
-
 export interface UserProfile {
   id: number;
   firstName: string;
@@ -37,7 +28,6 @@ export interface UserProfile {
   passwordLastChanged: string;
   twoFactorEnabled: boolean;
   notifications: NotificationPreferences;
-  paymentMethods: PaymentMethod[];
 }
 
 /** The fields the "Personal information" form can change. */

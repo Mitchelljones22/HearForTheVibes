@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { getLinkedBanks } from '../api/plaid';
 import { getProfile } from '../api/profile';
 import { useAuth } from '../auth/useAuth';
 import { ShieldIcon } from '../components/icons';
 import DeleteAccountSection from '../components/profile/DeleteAccountSection';
 import NotificationsSection from '../components/profile/NotificationsSection';
-import PaymentMethodsSection from '../components/profile/PaymentMethodsSection';
+import LinkedBanksSection from '../components/profile/LinkedBanksSection';
 import PersonalInfoSection from '../components/profile/PersonalInfoSection';
 import SecuritySection from '../components/profile/SecuritySection';
 import { formatDate } from '../lib/dates';
+import type { LinkedBank } from '../types/plaid';
 import type { UserProfile } from '../types/profile';
 
 type LoadState =
@@ -15,7 +17,7 @@ type LoadState =
   | { status: 'error'; message: string }
   | { status: 'ready'; profile: UserProfile };
 
-function SummaryCard({ profile }: { profile: UserProfile }) {
+function SummaryCard({ profile, bankCount }: { profile: UserProfile; bankCount: number | null }) {
   const initials = `${profile.firstName[0] ?? ''}${profile.lastName[0] ?? ''}`.toUpperCase();
   return (
     <section aria-label="Account summary" className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
@@ -34,8 +36,8 @@ function SummaryCard({ profile }: { profile: UserProfile }) {
           <dd className="font-medium text-slate-900">{formatDate(profile.memberSince)}</dd>
         </div>
         <div className="flex justify-between gap-3">
-          <dt className="text-slate-500">Cards on file</dt>
-          <dd className="font-medium text-slate-900">{profile.paymentMethods.length}</dd>
+          <dt className="text-slate-500">Linked banks</dt>
+          <dd className="font-medium text-slate-900">{bankCount ?? '—'}</dd>
         </div>
         <div className="flex items-center justify-between gap-3">
           <dt className="text-slate-500">Two-factor</dt>
@@ -62,6 +64,10 @@ export default function Profile() {
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [reloadKey, setReloadKey] = useState(0);
   const user = auth.status === 'signedIn' ? auth.user : null;
+  // Linked banks load separately, so a Plaid problem doesn't hide the rest of the profile.
+  const [banks, setBanks] = useState<LinkedBank[] | null>(null);
+  const [bankError, setBankError] = useState('');
+  const [banksKey, setBanksKey] = useState(0);
 
   useEffect(() => {
     if (!user) return;
@@ -73,6 +79,18 @@ export default function Profile() {
       });
     return () => { ignore = true; };
   }, [user, reloadKey]);
+
+  useEffect(() => {
+    let ignore = false;
+    getLinkedBanks()
+      .then((list) => { if (!ignore) { setBanks(list); setBankError(''); } })
+      .catch((err: unknown) => {
+        if (!ignore) setBankError(err instanceof Error ? err.message : 'Could not load linked banks.');
+      });
+    return () => { ignore = true; };
+  }, [banksKey]);
+
+  const reloadBanks = useCallback(() => setBanksKey((k) => k + 1), []);
 
   function handleUpdated(profile: UserProfile) {
     setState({ status: 'ready', profile });
@@ -107,13 +125,13 @@ export default function Profile() {
       {state.status === 'ready' && (
         <div className="mt-6 grid items-start gap-5 lg:grid-cols-3">
           <div className="lg:sticky lg:top-6">
-            <SummaryCard profile={state.profile} />
+            <SummaryCard profile={state.profile} bankCount={banks?.length ?? null} />
           </div>
           <div className="space-y-5 lg:col-span-2">
             <PersonalInfoSection profile={state.profile} onUpdated={handleUpdated} />
             <SecuritySection profile={state.profile} onUpdated={handleUpdated} />
             <NotificationsSection profile={state.profile} onUpdated={handleUpdated} />
-            <PaymentMethodsSection paymentMethods={state.profile.paymentMethods} />
+            <LinkedBanksSection banks={banks} loadError={bankError} onChanged={reloadBanks} />
             <DeleteAccountSection />
           </div>
         </div>
