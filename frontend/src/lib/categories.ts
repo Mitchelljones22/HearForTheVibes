@@ -10,4 +10,5 @@ export const categories: Record<SubscriptionCategory, { label: string; color: st
   productivity: { label: 'Productivity', color: '#eda100' },
   entertainment: { label: 'Entertainment', color: '#e87ba4' },
   communication: { label: 'Communication', color: '#6250d6' },
+  other: { label: 'Other', color: '#64748b' },
 };
