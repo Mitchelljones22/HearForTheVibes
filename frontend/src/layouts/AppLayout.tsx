@@ -1,11 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { APP_NAME } from '../config';
 import AssistantWidget from '../components/AssistantWidget';
 import AddSubscriptionDialog, { type SubscriptionDraft } from '../components/dashboard/AddSubscriptionDialog';
 import type { AppLayoutContext } from './appLayoutContext';
-import { ChartIcon, GridIcon, LogoIcon, PlusIcon, SettingsIcon } from '../components/icons';
+import { ChartIcon, GridIcon, LogoIcon, PlusIcon, SettingsIcon, UserIcon } from '../components/icons';
 import type { CurrentUser } from '../types/subscription';
 
 // Shell for every signed-in page: sidebar on the left, user in the top right,
@@ -15,6 +15,9 @@ const navItems: { to: string; label: string; icon: ReactNode }[] = [
   { to: '/dashboard', label: 'Overview', icon: <GridIcon className="h-5 w-5" /> },
   { to: '/analytics', label: 'Analytics & Spend', icon: <ChartIcon className="h-5 w-5" /> },
 ];
+
+// Shown above Settings in the sidebar, and at the end of the page links on small screens.
+const profileItem = { to: '/profile', label: 'Profile', icon: <UserIcon className="h-5 w-5" /> };
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
 
@@ -32,7 +35,8 @@ function Brand() {
 function UserBadge({ user }: { user: CurrentUser }) {
   const initials = `${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase();
   return (
-    <div className="flex items-center gap-3">
+    <Link to="/profile" aria-label="View your profile"
+          className={`flex items-center gap-3 rounded-lg p-1 transition-colors hover:bg-slate-100 ${focusRing}`}>
       <div className="hidden text-right sm:block">
         <p className="text-sm font-semibold text-slate-900">{user.firstName} {user.lastName}</p>
         <p className="text-xs text-slate-500">{user.email}</p>
@@ -41,7 +45,7 @@ function UserBadge({ user }: { user: CurrentUser }) {
            aria-hidden="true">
         {initials}
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -125,6 +129,10 @@ export default function AppLayout() {
         </nav>
 
         <div className="mt-auto space-y-1 border-t border-slate-200 pt-4">
+          <NavLink to={profileItem.to} className={navClass}>
+            {profileItem.icon}
+            {profileItem.label}
+          </NavLink>
           <button type="button" onClick={comingSoon('Settings')}
                   className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 ${focusRing}`}>
             <SettingsIcon className="h-5 w-5" />
@@ -146,7 +154,7 @@ export default function AppLayout() {
 
         {/* On small screens the sidebar is hidden, so show the page links here. */}
         <nav aria-label="Main" className="flex gap-1 overflow-x-auto px-4 pt-4 md:hidden">
-          {navItems.map((item) => (
+          {[...navItems, profileItem].map((item) => (
             <NavLink key={item.to} to={item.to} className={navClass}>
               {item.icon}
               <span className="whitespace-nowrap">{item.label}</span>
