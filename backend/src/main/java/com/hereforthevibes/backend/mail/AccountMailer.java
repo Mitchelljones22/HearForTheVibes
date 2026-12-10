@@ -1,40 +1,28 @@
 package com.hereforthevibes.backend.mail;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.Duration;
 
 /**
- * Writes and sends account emails. They are plain text, so nothing a user typed (such as
- * their name) can add HTML or links to the message. Links always start with the configured
- * app.base-url and never with anything taken from the request, so an attacker can't make
- * the email point at their own site.
+ * Writes account emails: password reset and email change. Links always start with the
+ * configured app.base-url and never with anything taken from the request, so an attacker
+ * can't make the email point at their own site.
  */
 @Component
 public class AccountMailer {
-    private final JavaMailSender mailSender;
-    private final String from;
+    private final PlainTextMailer mailer;
     private final String baseUrl;
 
-    public AccountMailer(JavaMailSender mailSender,
-                  @Value("${app.mail.from}") String from,
-                  @Value("${app.base-url}") String baseUrl) {
-        this.mailSender = mailSender;
-        this.from = from;
+    AccountMailer(PlainTextMailer mailer, @Value("${app.base-url}") String baseUrl) {
+        this.mailer = mailer;
         this.baseUrl = baseUrl;
     }
 
     public void sendPasswordResetLink(String to, String firstName, String token, Duration validFor) {
-        String link = UriComponentsBuilder.fromUriString(baseUrl)
-                .path("/resetpassword")
-                .queryParam("token", token)
-                .build()
-                .toUriString();
-        send(to, "Reset your HearForTheVibes password", """
+        mailer.send(to, "Reset your HearForTheVibes password", """
                 Hi %s,
 
                 We received a request to reset the password for your HearForTheVibes account.
@@ -43,11 +31,11 @@ public class AccountMailer {
                 %s
 
                 If you didn't ask for this, you can ignore this email. Your password won't change.
-                """.formatted(firstName, validFor.toMinutes(), link));
+                """.formatted(firstName, validFor.toMinutes(), link("/resetpassword", token)));
     }
 
     public void sendPasswordChangedNotice(String to, String firstName) {
-        send(to, "Your HearForTheVibes password was changed", """
+        mailer.send(to, "Your HearForTheVibes password was changed", """
                 Hi %s,
 
                 The password for your HearForTheVibes account was just changed, and every other
@@ -58,12 +46,54 @@ public class AccountMailer {
                 """.formatted(firstName));
     }
 
-    private void send(String to, String subject, String body) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(from);
-        message.setTo(to);
-        message.setSubject(subject);
-        message.setText(body);
-        mailSender.send(message);
+    /** Sent to the new address: the change only happens once this link is opened. */
+    public void sendEmailChangeLink(String to, String firstName, String token, Duration validFor) {
+        mailer.send(to, "Confirm your new HearForTheVibes email", """
+                Hi %s,
+
+                Someone asked to use this address for a HearForTheVibes account. To confirm it,
+                open this link. It works once and expires in %d minutes:
+
+                %s
+
+                Until you do, the account keeps its current email. If you didn't ask for this,
+                you can ignore this email.
+                """.formatted(firstName, validFor.toMinutes(), link("/confirm-email", token)));
+    }
+
+    /** Sent to the current address when a change is requested, so the owner can react before it's confirmed. */
+    public void sendEmailChangeRequestedNotice(String to, String firstName, String newEmail) {
+        mailer.send(to, "An email change was requested for your HearForTheVibes account", """
+                Hi %s,
+
+                Someone signed in to your HearForTheVibes account asked to change its email to:
+
+                %s
+
+                Nothing changes until that address confirms it. If this wasn't you, change your
+                password right away from the profile page, which signs out every other device.
+                """.formatted(firstName, newEmail));
+    }
+
+    /** Sent to the old address after the change is confirmed. */
+    public void sendEmailChangedNotice(String to, String firstName, String newEmail) {
+        mailer.send(to, "Your HearForTheVibes email was changed", """
+                Hi %s,
+
+                Your HearForTheVibes account now uses this email address:
+
+                %s
+
+                Emails, including password reset links, will go there from now on. If this
+                wasn't you, contact support right away.
+                """.formatted(firstName, newEmail));
+    }
+
+    private String link(String path, String token) {
+        return UriComponentsBuilder.fromUriString(baseUrl)
+                .path(path)
+                .queryParam("token", token)
+                .build()
+                .toUriString();
     }
 }

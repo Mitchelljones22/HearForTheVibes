@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getLinkedBanks } from '../api/plaid';
-import { getProfile } from '../api/profile';
+import { getProfile, SessionEndedError } from '../api/profile';
 import { useAuth } from '../auth/useAuth';
-import { ShieldIcon } from '../components/icons';
 import DeleteAccountSection from '../components/profile/DeleteAccountSection';
 import NotificationsSection from '../components/profile/NotificationsSection';
 import LinkedBanksSection from '../components/profile/LinkedBanksSection';
@@ -33,7 +32,7 @@ function SummaryCard({ profile, bankCount }: { profile: UserProfile; bankCount: 
       <dl className="mt-6 space-y-3 border-t border-slate-200 pt-5 text-sm">
         <div className="flex justify-between gap-3">
           <dt className="text-slate-500">Member since</dt>
-          <dd className="font-medium text-slate-900">{formatDate(profile.memberSince)}</dd>
+          <dd className="font-medium text-slate-900">{profile.memberSince ? formatDate(profile.memberSince) : '—'}</dd>
         </div>
         <div className="flex justify-between gap-3">
           <dt className="text-slate-500">Linked banks</dt>
@@ -42,16 +41,9 @@ function SummaryCard({ profile, bankCount }: { profile: UserProfile; bankCount: 
         <div className="flex items-center justify-between gap-3">
           <dt className="text-slate-500">Two-factor</dt>
           <dd>
-            {profile.twoFactorEnabled ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                <ShieldIcon className="h-3.5 w-3.5" />
-                On
-              </span>
-            ) : (
-              <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-600/25">
-                Off
-              </span>
-            )}
+            <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
+              Coming soon
+            </span>
           </dd>
         </div>
       </dl>
@@ -60,25 +52,28 @@ function SummaryCard({ profile, bankCount }: { profile: UserProfile; bankCount: 
 }
 
 export default function Profile() {
-  const { auth } = useAuth();
+  const { auth, signOut } = useAuth();
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [reloadKey, setReloadKey] = useState(0);
-  const user = auth.status === 'signedIn' ? auth.user : null;
+  const signedIn = auth.status === 'signedIn';
   // Linked banks load separately, so a Plaid problem doesn't hide the rest of the profile.
   const [banks, setBanks] = useState<LinkedBank[] | null>(null);
   const [bankError, setBankError] = useState('');
   const [banksKey, setBanksKey] = useState(0);
 
   useEffect(() => {
-    if (!user) return;
+    if (!signedIn) return;
     let ignore = false;
-    getProfile(user)
+    getProfile()
       .then((profile) => { if (!ignore) setState({ status: 'ready', profile }); })
       .catch((err: unknown) => {
-        if (!ignore) setState({ status: 'error', message: err instanceof Error ? err.message : 'Something went wrong.' });
+        if (ignore) return;
+        // Signed out elsewhere (or the password changed on another device): back to sign in.
+        if (err instanceof SessionEndedError) { void signOut(); return; }
+        setState({ status: 'error', message: err instanceof Error ? err.message : 'Something went wrong.' });
       });
     return () => { ignore = true; };
-  }, [user, reloadKey]);
+  }, [signedIn, signOut, reloadKey]);
 
   useEffect(() => {
     let ignore = false;

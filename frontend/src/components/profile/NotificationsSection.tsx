@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { updateNotifications } from '../../api/profile';
+import { SessionEndedError, updateNotifications } from '../../api/profile';
+import { useAuth } from '../../auth/useAuth';
 import type { NotificationPreferences, UserProfile } from '../../types/profile';
 import { BellIcon } from '../icons';
 import ProfileSection from './ProfileSection';
@@ -13,6 +14,7 @@ type Props = {
 
 // Each change saves right away, like a settings screen in a banking app.
 export default function NotificationsSection({ profile, onUpdated }: Props) {
+  const { signOut } = useAuth();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const prefs = profile.notifications;
@@ -21,8 +23,13 @@ export default function NotificationsSection({ profile, onUpdated }: Props) {
     setSaving(true);
     setError('');
     try {
-      onUpdated(await updateNotifications({ ...prefs, ...change }));
-    } catch {
+      const notifications = await updateNotifications({ ...prefs, ...change });
+      onUpdated({ ...profile, notifications });
+    } catch (err) {
+      if (err instanceof SessionEndedError) {
+        await signOut();
+        return;
+      }
       setError('That setting could not be saved. Try again.');
     } finally {
       setSaving(false);
@@ -33,7 +40,7 @@ export default function NotificationsSection({ profile, onUpdated }: Props) {
     <ProfileSection
       id="notifications"
       title="Notifications"
-      description="Choose which emails and alerts you get."
+      description={`Choose which emails and alerts you get. Emails go to ${profile.email}.`}
       icon={<BellIcon className="h-5 w-5" />}
     >
       {error && <p role="alert" className={`mb-3 ${errorNote}`}>{error}</p>}
@@ -42,7 +49,7 @@ export default function NotificationsSection({ profile, onUpdated }: Props) {
           <Toggle
             id="renewal-reminders"
             label="Renewal reminders"
-            description="Email me before a subscription renews."
+            description="Email me and show an alert in the app before a subscription renews."
             checked={prefs.renewalReminders}
             disabled={saving}
             onChange={(renewalReminders) => save({ renewalReminders })}
@@ -66,8 +73,8 @@ export default function NotificationsSection({ profile, onUpdated }: Props) {
         </div>
         <Toggle
           id="weekly-summary"
-          label="Weekly spending summary"
-          description="A Monday email with last week's subscription spend."
+          label="Weekly summary"
+          description="A Monday email with your monthly total and the week's upcoming renewals."
           checked={prefs.weeklySummary}
           disabled={saving}
           onChange={(weeklySummary) => save({ weeklySummary })}
@@ -75,18 +82,10 @@ export default function NotificationsSection({ profile, onUpdated }: Props) {
         <Toggle
           id="price-change-alerts"
           label="Price change alerts"
-          description="Tell me when a subscription's price goes up."
+          description="Tell me when a subscription's price goes up. Coming soon: your choice is saved for when it starts."
           checked={prefs.priceChangeAlerts}
           disabled={saving}
           onChange={(priceChangeAlerts) => save({ priceChangeAlerts })}
-        />
-        <Toggle
-          id="unusual-charges"
-          label="Unusual charge alerts"
-          description="Flag charges that don't match a subscription you track."
-          checked={prefs.unusualCharges}
-          disabled={saving}
-          onChange={(unusualCharges) => save({ unusualCharges })}
         />
       </div>
     </ProfileSection>

@@ -152,12 +152,14 @@ Backend code is grouped by feature under `backend/src/main/java/com/hereforthevi
 | --- | --- |
 | `auth` | Registration, login, logout, and the session classes (`SessionUser`, `SessionValidationInterceptor`) |
 | `password` | Forgot password, reset password, reset tokens, and the password encoder. See [Password Reset](docs/Password-Reset.md) |
-| `profile` | The signed-in user's account settings (`ProfileController`) |
+| `profile` | The signed-in user's profile: view and edit it, change the password. See [Profile and Notifications](docs/Profile-and-Notifications.md) |
+| `emailchange` | Changing the account email through a confirmation link sent to the new address |
+| `notification` | Notification settings, renewal popups, and the reminder and weekly summary emails |
 | `user` | The `User` entity, its repository, and `UserResponse` |
 | `plaid` | Bank linking and subscription detection through Plaid |
 | `subscription` | The user's tracked subscriptions |
-| `mail` | `AccountMailer`, which writes and sends emails |
-| `common` | Shared helpers: validation annotations, error responses, `RateLimiter` |
+| `mail` | `AccountMailer` and `NotificationMailer`, which write the plain-text emails |
+| `common` | Shared helpers: validation annotations, error responses, `RateLimiter`, `SecureTokens`, `AppTime` |
 | `config` | Spring settings that belong to no single feature |
 
 A feature folder only reaches into another folder through its public classes. Put new code in the folder for its feature rather than the top level.

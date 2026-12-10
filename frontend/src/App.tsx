@@ -8,6 +8,7 @@ import Profile from './pages/Profile';
 import AppLayout from './layouts/AppLayout';
 import ProtectedRoute from './auth/ProtectedRoute';
 import ResetPassword from './pages/ResetPassword'; // opened from the emailed link: /resetpassword?token=...
+import ConfirmEmail from './pages/ConfirmEmail'; // opened from the emailed link: /confirm-email?token=...
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
       <Route path="/register" element={<Register />} />
       <Route path="/forgotpassword" element={<ForgotPassword />} />
       <Route path="/resetpassword" element={<ResetPassword />} />
+      <Route path="/confirm-email" element={<ConfirmEmail />} />
       {/* Signed-in pages: require login, then share the sidebar layout. */}
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
@@ -27,4 +29,4 @@ export default function App() {
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );
-}
+}

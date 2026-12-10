@@ -11,6 +11,8 @@ export interface AuthContextValue {
   /** Throws LoginError on wrong credentials. */
   signIn: (email: string, password: string) => Promise<CurrentUser>;
   signOut: () => Promise<void>;
+  /** Reloads the signed-in user, e.g. after the profile page changes their name or email. */
+  refreshUser: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

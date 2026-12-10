@@ -42,6 +42,12 @@ public class User {
     @JsonIgnore
     private Instant passwordChangedAt;
 
+    // When the account was created. Null for accounts created before this column existed,
+    // which the profile shows as unknown rather than guessing. Set once by the constructor;
+    // updatable = false keeps any later save from changing it.
+    @Column(updatable = false)
+    private Instant createdAt;
+
     public User() {
     }
 
@@ -53,6 +59,7 @@ public class User {
         this.passwordHash = passwordHash;
         this.phoneNumber = phoneNumber;
         this.passwordChangedAt = now();
+        this.createdAt = this.passwordChangedAt;
     }
 
     public Long getId() {
@@ -95,6 +102,10 @@ public class User {
 
     public Instant getPasswordChangedAt() {
         return passwordChangedAt;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
     }
 
     public String getPhoneNumber() {

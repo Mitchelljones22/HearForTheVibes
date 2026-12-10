@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { APP_NAME } from '../config';
 import AssistantWidget from '../components/AssistantWidget';
+import RenewalAlerts from '../components/RenewalAlerts';
 import AddSubscriptionDialog, { type SubscriptionDraft } from '../components/dashboard/AddSubscriptionDialog';
 import type { AppLayoutContext } from './appLayoutContext';
 import { ChartIcon, GridIcon, LogoIcon, PlusIcon, SettingsIcon, UserIcon } from '../components/icons';
@@ -183,6 +184,7 @@ export default function AppLayout() {
         />
       )}
 
+      <RenewalAlerts userId={user.id} reloadKey={subscriptionsVersion} />
       <AssistantWidget />
     </div>
   );

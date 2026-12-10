@@ -13,7 +13,7 @@ import java.lang.annotation.Target;
 import java.util.regex.Pattern;
 
 /**
- * A complete email address, like john@example.com. Null passes, so pair it with @NotBlank.
+ * A complete email address, like john@example.com. Null and blank pass, so pair it with @NotBlank.
  * The length is checked before the pattern runs, which keeps a huge input from making the
  * pattern backtrack for a long time.
  */
@@ -36,7 +36,8 @@ public @interface EmailAddress {
 
         @Override
         public boolean isValid(String value, ConstraintValidatorContext context) {
-            if (value == null) return true;
+            // Blank is @NotBlank's to report, so an empty field always says "required".
+            if (value == null || value.isBlank()) return true;
             return value.length() <= MAX_LENGTH && FORMAT.matcher(value).matches();
         }
     }
