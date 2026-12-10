@@ -38,29 +38,22 @@ public class AiChatController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        List<Subscription> subscriptions =
-                subscriptionService.list(userId);
-
-        if (subscriptions.isEmpty()) {
-            return ResponseEntity.ok(new AiChatResponse(
-                    "You don't have any subscriptions yet. Add a subscription first, and I'll help you review your spending!",
-                    true
-            ));
-        }
-
-        String subscriptionContext = subscriptions.stream()
-                .map(subscription ->
-                        "Service: " + subscription.getServiceName()
-                                + ", Plan: " + subscription.getPlanTier()
-                                + ", Category: " + subscription.getCategory()
-                                + ", Cost: $" + subscription.getCost()
-                                + ", Billing: " + subscription.getBillingCycle()
-                                + ", Next renewal: " + subscription.getNextRenewalDate()
-                                + ", Status: " + subscription.getStatus()
-                )
-                .collect(Collectors.joining("\n"));
-
         try {
+            List<Subscription> subscriptions =
+                    subscriptionService.list(userId);
+
+            String subscriptionContext = subscriptions.stream()
+                    .map(subscription ->
+                            "Service: " + subscription.getServiceName()
+                                    + ", Plan: " + subscription.getPlanTier()
+                                    + ", Category: " + subscription.getCategory()
+                                    + ", Cost: $" + subscription.getCost()
+                                    + ", Billing: " + subscription.getBillingCycle()
+                                    + ", Next renewal: " + subscription.getNextRenewalDate()
+                                    + ", Status: " + subscription.getStatus()
+                    )
+                    .collect(Collectors.joining("\n"));
+
             String answer = aiService.ask(
                     request.question(),
                     subscriptionContext
