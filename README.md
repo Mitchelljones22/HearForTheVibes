@@ -9,8 +9,9 @@ Use Docker Compose to run the frontend, backend, and development database togeth
 | Frontend | React, TypeScript, Vite, Node.js 24 |
 | Backend | Java 25, Spring Boot 4.1.1, Maven Wrapper |
 | Database | PostgreSQL 17, stored in a persistent Docker volume |
+| Email (local) | Mailpit, which catches every email the app sends |
 
-This configuration is for local development. The registration form creates accounts through the Spring Boot API. See [Registration](docs/Registration.md) for the request format, validation rules, and code walkthrough, and [Password Reset](docs/Password-Reset.md) for the forgot-password and change-password flows.
+This configuration is for local development. The registration form creates accounts through the Spring Boot API. See [Registration](docs/Registration.md) for the request format, validation rules, and code walkthrough, [Password Reset](docs/Password-Reset.md) for the forgot-password and change-password flows, [Profile and Notifications](docs/Profile-and-Notifications.md) for the Profile and Settings pages, email change, dark mode, and notification emails, and [Plaid Sandbox](docs/Plaid-Sandbox.md) for bank linking.
 
 ## 1. Install the prerequisites
 
@@ -69,6 +70,33 @@ The frontend displays the registration form. A 404 at the backend's root address
 
 Keep this terminal open to see logs. Alternatively, start in the background with `docker compose up -d`.
 
+## Emails and Mailpit
+
+Locally, the app never sends real email. Every email goes to Mailpit, which starts with `docker compose up` and needs no setup or account. Open [http://localhost:8025](http://localhost:8025) to read them. The backend sends mail to Mailpit's SMTP port, 1025.
+
+| Email | When it is sent |
+| --- | --- |
+| Password reset link | Someone requests a reset on the Forgot password page |
+| Confirm your new email | A signed-in user changes their email on the Profile page. The link goes to the new address. |
+| Email change notice | Sent to the old address when a change is requested and again when it is confirmed |
+| Renewal reminder | Daily at 8:00, for active subscriptions renewing within the user's reminder window (1, 3, or 7 days) |
+| Weekly summary | Mondays at 8:00, for users who turned it on in Settings |
+
+Links in emails point to `APP_BASE_URL`, which Compose sets to `http://localhost:5173`. Times use `America/Chicago`.
+
+The reminder and summary jobs only run on their schedule. To test them without waiting, add these lines to `.env` and run `docker compose up -d`, so both jobs run at the start of every minute. Each reminder is still sent only once, and each summary once a week. Remove the lines when you are done.
+
+```dotenv
+REMINDER_CRON=0 * * * * *
+SUMMARY_CRON=0 * * * * *
+```
+
+## Profile, Settings, and dark mode
+
+The **Profile** page (`/profile`) holds personal information, the member-since date, password and security, and account deletion. Changing the email asks for the current password and only takes effect after the user opens the confirmation link sent to the new address.
+
+The **Settings** page (`/settings`) holds Appearance, notification emails, and linked banks. Appearance offers Light, Dark, and System themes. The theme is saved in the browser's `localStorage` rather than on the account, so each browser keeps its own choice. When adding new frontend components, give them `dark:` Tailwind classes to match.
+
 ## Daily development
 
 Edit files normally in your local `frontend` and `backend` folders. The containers read those same files.
@@ -109,7 +137,7 @@ docker compose exec backend sh ./mvnw test
 
 These use the container tools; no local Node or Java installation is required. Explicitly starting `database-test` enables that service's Compose `test` profile and waits for it to be healthy. To start the entire stack including the test database, use `docker compose --profile test up -d --wait`.
 
-Backend tests cover application startup, registration, sessions, password reset and change, subscriptions, and Plaid. Spring's separate `test` profile selects the test database credentials and recreates the schema for each integration test class. The test service stores data in memory and discards it when the container stops. Stop it after testing with `docker compose stop database-test`. To remove the entire stack including the optional test service, use `docker compose --profile test down`.
+Backend tests cover application startup, registration, sessions, password reset and change, the profile and member-since date, email change, notification settings and emails, subscriptions, and Plaid. Tests replace the mail sender with a mock, so they never send email or need Mailpit. Spring's separate `test` profile selects the test database credentials and recreates the schema for each integration test class. The test service stores data in memory and discards it when the container stops. Stop it after testing with `docker compose stop database-test`. To remove the entire stack including the optional test service, use `docker compose --profile test down`.
 
 Run one backend test process at a time. Host and container test runs share the test database, so concurrent runs can reset each other's schema.
 
@@ -216,11 +244,12 @@ Follow the official [Supabase Spring Boot guide](https://supabase.com/docs/guide
 | No Compose configuration found | Run the command from the folder containing `compose.yaml`. |
 | Compose reports `Set ... in .env` | Copy `.env.sample` to `.env` if needed and fill in the named setting. |
 | PostgreSQL rejects the password after an `.env` change | Use the credentials stored in the existing volume, or update the database role's password and `.env` together. |
-| Port 5173, 8080, 5432, or 5433 is already allocated | Stop the old local server or other container using that port, then retry. |
+| Port 5173, 8080, 5432, 5433, 8025, or 1025 is already allocated | Stop the old local server or other container using that port, then retry. |
 | Backend waits for PostgreSQL or cannot connect | Check `docker compose ps` and `docker compose logs database`. Only the development database is required for the app. |
 | Backend tests cannot connect to PostgreSQL | Run `docker compose up -d --wait database-test`, then check `docker compose logs database-test`. |
 | Frontend appears before backend is ready | Wait for Spring Boot's startup message; inspect `docker compose logs backend` if it exits. |
 | `/api/...` returns 404 | Confirm that the backend implements that exact route. Registration uses `POST /api/auth/register`. |
+| An expected email does not appear in Mailpit | Check `docker compose ps` for the `mailpit` service and `docker compose logs backend` for mail errors. Reminder and summary emails only go out on their schedule; see [Emails and Mailpit](#emails-and-mailpit). |
 | `npm ci` reports a lockfile mismatch | Ensure `package.json` and `package-lock.json` came from the same dependency update. |
 | Java edits do not take effect | Run `docker compose restart backend`; automatic Java reload is not configured. |
 | Maven script reports carriage-return or shell syntax errors | Ensure `backend/mvnw` uses LF line endings. The backend's `.gitattributes` specifies this for Git checkouts. |

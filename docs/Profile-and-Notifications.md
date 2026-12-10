@@ -1,6 +1,13 @@
 # Profile and Notifications
 
-The profile page (`/profile`) shows and edits the signed-in user's own account. Every endpoint takes the user from the session cookie, never from the URL or request body, so nobody can read or change another person's profile. API responses carry `Cache-Control: no-store`.
+The signed-in user's account is split across two pages:
+
+- **Profile** (`/profile`): who you are. Personal info, email, password and security, and deleting the account.
+- **Settings** (`/settings`): how the app works for you. Appearance (light, dark or system theme), notification emails, and linked banks.
+
+Both pages use the same profile endpoints below. The theme is not stored on the server: it is a per-device choice kept in the browser's `localStorage` under `theme` (see `frontend/src/theme/theme.ts`; `frontend/public/theme-init.js` applies it before the page draws, so there is no white flash). "System" removes the key and follows the device.
+
+Every endpoint takes the user from the session cookie, never from the URL or request body, so nobody can read or change another person's profile. API responses carry `Cache-Control: no-store`.
 
 ## Profile
 

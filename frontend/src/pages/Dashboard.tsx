@@ -66,12 +66,12 @@ export default function Dashboard() {
     <div className="mx-auto max-w-6xl">
       <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
-          <p className="mt-1 text-sm text-slate-500">Your current subscription spend and upcoming renewals.</p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Dashboard</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Your current subscription spend and upcoming renewals.</p>
         </div>
         {/* Phones only: on wider screens the sidebar has this button. */}
         <button type="button" onClick={() => openAddForm()}
-                className="self-start md:hidden rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:self-auto">
+                className="self-start md:hidden rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400 sm:self-auto">
           Add subscription
         </button>
       </div>
@@ -84,14 +84,14 @@ export default function Dashboard() {
       />
 
       {state.status === 'loading' && (
-        <p role="status" className="mt-10 text-sm text-slate-500">Loading your subscriptions…</p>
+        <p role="status" className="mt-10 text-sm text-slate-500 dark:text-slate-400">Loading your subscriptions…</p>
       )}
 
       {state.status === 'error' && (
-        <div role="alert" className="mt-8 rounded-xl bg-rose-50 p-5 text-sm text-rose-800 ring-1 ring-rose-200">
+        <div role="alert" className="mt-8 rounded-xl bg-rose-50 dark:bg-rose-500/10 p-5 text-sm text-rose-800 dark:text-rose-200 ring-1 ring-rose-200 dark:ring-rose-500/30">
           <p>{state.message}</p>
           <button type="button" onClick={retry}
-                  className="mt-3 rounded-lg bg-white px-3 py-1.5 font-semibold text-rose-800 ring-1 ring-rose-300 hover:bg-rose-100">
+                  className="mt-3 rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 font-semibold text-rose-800 dark:text-rose-200 ring-1 ring-rose-300 dark:ring-rose-500/40 hover:bg-rose-100 dark:hover:bg-rose-500/20">
             Try again
           </button>
         </div>
@@ -121,7 +121,7 @@ export default function Dashboard() {
           </div>
 
           {actionError && (
-            <p role="alert" className="mt-6 rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-800 ring-1 ring-rose-200">
+            <p role="alert" className="mt-6 rounded-lg bg-rose-50 dark:bg-rose-500/10 px-4 py-3 text-sm text-rose-800 dark:text-rose-200 ring-1 ring-rose-200 dark:ring-rose-500/30">
               {actionError}
             </p>
           )}

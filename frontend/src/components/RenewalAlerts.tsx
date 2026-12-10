@@ -78,29 +78,29 @@ export default function RenewalAlerts({ userId, reloadKey }: Props) {
              className="fixed right-4 top-20 z-40 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2">
       {visible.slice(0, MAX_SHOWN).map((alert) => (
         <div key={alert.id} role="status"
-             className="flex items-start gap-3 rounded-xl bg-white p-4 shadow-lg ring-1 ring-slate-200">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-700">
+             className="flex items-start gap-3 rounded-xl bg-white dark:bg-slate-900 p-4 shadow-lg ring-1 ring-slate-200 dark:ring-slate-800">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300">
             <BellIcon className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1 text-sm">
-            <p className="font-semibold text-slate-900">
+            <p className="font-semibold text-slate-900 dark:text-slate-100">
               <span className="break-words">{alert.serviceName}</span> renews {whenText(alert.daysUntil, alert.renewalDate)}
             </p>
-            <p className="mt-0.5 text-slate-500">
+            <p className="mt-0.5 text-slate-500 dark:text-slate-400">
               {money.format(alert.cost)} {alert.billingCycle === 'yearly' ? 'yearly' : 'monthly'} charge
             </p>
           </div>
           <button type="button" onClick={() => dismiss(alert.id)}
                   aria-label={`Dismiss the ${alert.serviceName} renewal alert`}
-                  className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+                  className="rounded-md p-1 text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-400">
             <CloseIcon className="h-4 w-4" />
           </button>
         </div>
       ))}
       {hidden > 0 && (
-        <p className="rounded-lg bg-white px-4 py-2 text-xs text-slate-500 shadow ring-1 ring-slate-200">
+        <p className="rounded-lg bg-white dark:bg-slate-900 px-4 py-2 text-xs text-slate-500 dark:text-slate-400 shadow ring-1 ring-slate-200 dark:ring-slate-800">
           {hidden} more renewing soon.{' '}
-          <Link to="/dashboard" className="font-semibold text-indigo-600 hover:underline">See all</Link>
+          <Link to="/dashboard" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">See all</Link>
         </p>
       )}
     </section>

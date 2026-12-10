@@ -18,7 +18,7 @@ function EyeIcon({ open }: { open: boolean }) {
 function ErrorText({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} role="alert" className="mt-1.5 text-sm text-red-600">
+    <p id={id} role="alert" className="mt-1.5 text-sm text-red-600 dark:text-red-400">
       {message}
     </p>
   );
@@ -124,16 +124,16 @@ export default function ResetPassword() {
     }
   }
 
-  const labelClass = 'block text-sm font-semibold text-slate-800 mb-1.5';
+  const labelClass = 'block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5';
   const base =
-    'w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 ' +
-    'placeholder:text-slate-400 focus:outline-none focus:ring-2';
+    'w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 ' +
+    'placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2';
 
   function fieldClass(name: FieldName): string {
     if (errors[name]) {
       return `${base} border-red-400 focus:border-red-500 focus:ring-red-500/30`;
     }
-    return `${base} border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/30`;
+    return `${base} border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:ring-indigo-500/30`;
   }
 
   function toggleLabel(visible: boolean): string {
@@ -154,7 +154,7 @@ export default function ResetPassword() {
         subtitle="This password reset link can no longer be used"
       >
         <div className="mt-7 space-y-4">
-          <p role="alert" className="rounded-lg bg-red-50 px-3.5 py-2.5 text-sm text-red-700 ring-1 ring-red-200">
+          <p role="alert" className="rounded-lg bg-red-50 dark:bg-red-500/10 px-3.5 py-2.5 text-sm text-red-700 dark:text-red-300 ring-1 ring-red-200 dark:ring-red-500/30">
             This reset link is invalid, has expired, or has already been used.
             Request a new link to continue.
           </p>
@@ -165,9 +165,9 @@ export default function ResetPassword() {
           </Link>
         </div>
 
-        <p className="mt-6 text-center text-sm text-slate-500">
+        <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
           Remembered your password?{' '}
-          <Link to="/login" className="font-semibold text-indigo-600 hover:text-indigo-700 hover:underline">
+          <Link to="/login" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline">
             Back to sign in
           </Link>
         </p>
@@ -182,7 +182,7 @@ export default function ResetPassword() {
         subtitle="Your password has been updated"
       >
         <div className="mt-7 space-y-4">
-          <p role="status" className="rounded-lg bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800 ring-1 ring-emerald-200">
+          <p role="status" className="rounded-lg bg-emerald-50 dark:bg-emerald-500/10 px-3.5 py-2.5 text-sm text-emerald-800 dark:text-emerald-200 ring-1 ring-emerald-200 dark:ring-emerald-500/30">
             Your password has been reset successfully. You can now sign in with your new password.
           </p>
 
@@ -202,7 +202,7 @@ export default function ResetPassword() {
     >
       <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-4">
         {errors.form && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3.5 py-2.5 text-sm text-red-700 ring-1 ring-red-200">
+          <p role="alert" className="rounded-lg bg-red-50 dark:bg-red-500/10 px-3.5 py-2.5 text-sm text-red-700 dark:text-red-300 ring-1 ring-red-200 dark:ring-red-500/30">
             {errors.form}
           </p>
         )}
@@ -224,7 +224,7 @@ export default function ResetPassword() {
             />
             <button type="button" onClick={() => setShowPassword((v) => !v)}
               aria-label={toggleLabel(showPassword)}
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600">
+              className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400">
               <EyeIcon open={showPassword} />
             </button>
           </div>
@@ -248,7 +248,7 @@ export default function ResetPassword() {
             />
             <button type="button" onClick={() => setShowConfirm((v) => !v)}
               aria-label={toggleLabel(showConfirm)}
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600">
+              className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400">
               <EyeIcon open={showConfirm} />
             </button>
           </div>
@@ -262,9 +262,9 @@ export default function ResetPassword() {
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-500">
+      <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
         Remembered your password?{' '}
-        <Link to="/login" className="font-semibold text-indigo-600 hover:text-indigo-700 hover:underline">
+        <Link to="/login" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline">
           Back to sign in
         </Link>
       </p>

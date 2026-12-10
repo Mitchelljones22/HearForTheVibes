@@ -55,17 +55,17 @@ function validate(values: Values): Errors {
   return errors;
 }
 
-const labelClass = 'mb-1.5 block text-sm font-semibold text-slate-800';
+const labelClass = 'mb-1.5 block text-sm font-semibold text-slate-800 dark:text-slate-200';
 const base =
-  'w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2';
+  'w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2';
 const fieldClass = (hasError: boolean) =>
   hasError
     ? `${base} border-red-400 focus:border-red-500 focus:ring-red-500/30`
-    : `${base} border-slate-300 bg-white focus:border-indigo-500 focus:ring-indigo-500/30`;
+    : `${base} border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:border-indigo-500 focus:ring-indigo-500/30`;
 
 function ErrorText({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
-  return <p id={id} role="alert" className="mt-1.5 text-sm text-red-600">{message}</p>;
+  return <p id={id} role="alert" className="mt-1.5 text-sm text-red-600 dark:text-red-400">{message}</p>;
 }
 
 // A modal form for adding one subscription. Render it only while it should be
@@ -131,19 +131,19 @@ export default function AddSubscriptionDialog({ draft, onClose, onCreated }: Add
       ref={dialogRef}
       aria-labelledby={id('title')}
       onClose={onClose}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-2xl bg-white p-0 shadow-xl ring-1 ring-slate-900/10 backdrop:bg-slate-900/40"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-2xl bg-white dark:bg-slate-900 p-0 shadow-xl ring-1 ring-slate-900/10 dark:ring-white/10 backdrop:bg-slate-900/40 dark:backdrop:bg-black/60"
     >
       <form onSubmit={handleSubmit} noValidate aria-busy={submitting}>
-        <div className="border-b border-slate-200 px-6 py-4">
-          <h2 id={id('title')} className="text-lg font-semibold text-slate-900">Add subscription</h2>
+        <div className="border-b border-slate-200 dark:border-slate-800 px-6 py-4">
+          <h2 id={id('title')} className="text-lg font-semibold text-slate-900 dark:text-slate-100">Add subscription</h2>
           {draft?.plaidStreamId && (
-            <p className="mt-1 text-sm text-slate-500">Filled in from your bank. Check the details before saving.</p>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Filled in from your bank. Check the details before saving.</p>
           )}
         </div>
 
         <fieldset disabled={submitting} className="space-y-4 px-6 py-5">
           {errors.form && (
-            <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{errors.form}</p>
+            <p role="alert" className="rounded-lg bg-red-50 dark:bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">{errors.form}</p>
           )}
 
           <div>
@@ -155,7 +155,7 @@ export default function AddSubscriptionDialog({ draft, onClose, onCreated }: Add
 
           <div>
             <label htmlFor={id('planTier')} className={labelClass}>
-              Plan <span className="font-normal text-slate-500">(optional)</span>
+              Plan <span className="font-normal text-slate-500 dark:text-slate-400">(optional)</span>
             </label>
             <input {...field('planTier')} type="text" placeholder="e.g. Standard" autoComplete="off"
                    onChange={(e) => update('planTier', e.target.value)} />
@@ -198,13 +198,13 @@ export default function AddSubscriptionDialog({ draft, onClose, onCreated }: Add
           </div>
         </fieldset>
 
-        <div className="flex justify-end gap-2 border-t border-slate-200 px-6 py-4">
+        <div className="flex justify-end gap-2 border-t border-slate-200 dark:border-slate-800 px-6 py-4">
           <button type="button" onClick={onClose} disabled={submitting}
-                  className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                  className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400">
             Cancel
           </button>
           <button type="submit" disabled={submitting}
-                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400">
             {submitting ? 'Adding…' : 'Add subscription'}
           </button>
         </div>

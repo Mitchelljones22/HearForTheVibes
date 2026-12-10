@@ -133,9 +133,9 @@ export default function SecuritySection({ profile, onUpdated }: Props) {
           className={inputClass(!!errors[name])}
         />
         {errors[name] ? (
-          <p id={`${name}-error`} role="alert" className="mt-1.5 text-sm text-red-600">{errors[name]}</p>
+          <p id={`${name}-error`} role="alert" className="mt-1.5 text-sm text-red-600 dark:text-red-400">{errors[name]}</p>
         ) : hint && (
-          <p id={`${name}-hint`} className="mt-1.5 text-sm text-slate-500">{hint}</p>
+          <p id={`${name}-hint`} className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">{hint}</p>
         )}
       </div>
     );
@@ -148,11 +148,11 @@ export default function SecuritySection({ profile, onUpdated }: Props) {
       description="Keep your account protected."
       icon={<LockIcon className="h-5 w-5" />}
     >
-      <div className="rounded-lg ring-1 ring-slate-200">
+      <div className="rounded-lg ring-1 ring-slate-200 dark:ring-slate-800">
         <div className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div>
-            <p className="text-sm font-medium text-slate-900">Password</p>
-            <p className="mt-0.5 text-sm text-slate-500">{lastChangedText(profile.passwordLastChanged)}</p>
+            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">Password</p>
+            <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{lastChangedText(profile.passwordLastChanged)}</p>
           </div>
           {!editing && (
             <button type="button" onClick={startEditing} className={secondaryButton}>Change password</button>
@@ -164,7 +164,7 @@ export default function SecuritySection({ profile, onUpdated }: Props) {
         )}
 
         {editing && (
-          <form onSubmit={handleSubmit} noValidate className="space-y-4 border-t border-slate-200 p-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4 border-t border-slate-200 dark:border-slate-800 p-4">
             {errors.form && <p role="alert" className={errorNote}>{errors.form}</p>}
             <div>
               {field('currentPassword', 'Current password', 'current-password')}
@@ -187,14 +187,14 @@ export default function SecuritySection({ profile, onUpdated }: Props) {
         )}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg p-4 ring-1 ring-slate-200">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg p-4 ring-1 ring-slate-200 dark:ring-slate-800">
         <div>
-          <p className="text-sm font-medium text-slate-900">Two-factor authentication</p>
-          <p className="mt-0.5 text-sm text-slate-500">
+          <p className="text-sm font-medium text-slate-900 dark:text-slate-100">Two-factor authentication</p>
+          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
             Ask for a code from your phone when you sign in on a new device.
           </p>
         </div>
-        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">Coming soon</span>
+        <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:text-slate-400">Coming soon</span>
       </div>
     </ProfileSection>
   );

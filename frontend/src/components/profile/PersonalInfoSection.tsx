@@ -160,7 +160,7 @@ export default function PersonalInfoSection({ profile, onUpdated }: Props) {
           className={inputClass(!!errors[name])}
         />
         {errors[name] && (
-          <p id={`${id}-error`} role="alert" className="mt-1.5 text-sm text-red-600">{errors[name]}</p>
+          <p id={`${id}-error`} role="alert" className="mt-1.5 text-sm text-red-600 dark:text-red-400">{errors[name]}</p>
         )}
       </div>
     );
@@ -198,11 +198,11 @@ export default function PersonalInfoSection({ profile, onUpdated }: Props) {
                 className={inputClass(!!errors.currentPassword)}
               />
               {errors.currentPassword ? (
-                <p id="profile-currentPassword-error" role="alert" className="mt-1.5 text-sm text-red-600">
+                <p id="profile-currentPassword-error" role="alert" className="mt-1.5 text-sm text-red-600 dark:text-red-400">
                   {errors.currentPassword}
                 </p>
               ) : (
-                <p id="profile-currentPassword-hint" className="mt-1.5 text-sm text-slate-500">
+                <p id="profile-currentPassword-hint" className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
                   Needed to change your email. We'll send a confirmation link to the new address.
                 </p>
               )}
@@ -238,8 +238,8 @@ export default function PersonalInfoSection({ profile, onUpdated }: Props) {
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-sm text-slate-500">{label}</dt>
-      <dd className="mt-0.5 break-words text-sm font-medium text-slate-900">{value}</dd>
+      <dt className="text-sm text-slate-500 dark:text-slate-400">{label}</dt>
+      <dd className="mt-0.5 break-words text-sm font-medium text-slate-900 dark:text-slate-100">{value}</dd>
     </div>
   );
 }

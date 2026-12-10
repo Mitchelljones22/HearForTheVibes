@@ -44,7 +44,7 @@ export default function NotificationsSection({ profile, onUpdated }: Props) {
       icon={<BellIcon className="h-5 w-5" />}
     >
       {error && <p role="alert" className={`mb-3 ${errorNote}`}>{error}</p>}
-      <div className="divide-y divide-slate-200 rounded-lg px-4 ring-1 ring-slate-200">
+      <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-lg px-4 ring-1 ring-slate-200 dark:ring-slate-800">
         <div>
           <Toggle
             id="renewal-reminders"
@@ -62,7 +62,7 @@ export default function NotificationsSection({ profile, onUpdated }: Props) {
                 value={prefs.reminderDaysBefore}
                 disabled={saving}
                 onChange={(e) => save({ reminderDaysBefore: Number(e.target.value) as NotificationPreferences['reminderDaysBefore'] })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:opacity-60 sm:w-56"
+                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:opacity-60 sm:w-56"
               >
                 <option value={1}>1 day before</option>
                 <option value={3}>3 days before</option>

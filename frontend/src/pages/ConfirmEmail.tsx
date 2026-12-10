@@ -53,7 +53,7 @@ export default function ConfirmEmail() {
     return (
       <AuthLayout title="Link expired or invalid" subtitle="This confirmation link can no longer be used">
         <div className="mt-7 space-y-4">
-          <p role="alert" className="rounded-lg bg-red-50 px-3.5 py-2.5 text-sm text-red-700 ring-1 ring-red-200">
+          <p role="alert" className="rounded-lg bg-red-50 dark:bg-red-500/10 px-3.5 py-2.5 text-sm text-red-700 dark:text-red-300 ring-1 ring-red-200 dark:ring-red-500/30">
             This link is invalid, has expired, or has already been used. Change your email again from
             your profile to get a new one.
           </p>
@@ -67,7 +67,7 @@ export default function ConfirmEmail() {
     return (
       <AuthLayout title="Email changed" subtitle="Your account uses its new address">
         <div className="mt-7 space-y-4">
-          <p role="status" className="rounded-lg bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800 ring-1 ring-emerald-200">
+          <p role="status" className="rounded-lg bg-emerald-50 dark:bg-emerald-500/10 px-3.5 py-2.5 text-sm text-emerald-800 dark:text-emerald-200 ring-1 ring-emerald-200 dark:ring-emerald-500/30">
             Your account now uses {state.email}. Sign in with it from now on.
           </p>
           {next}
@@ -80,11 +80,11 @@ export default function ConfirmEmail() {
     <AuthLayout title="Confirm your new email" subtitle="One more step to change your account's email">
       <div className="mt-7 space-y-4">
         {state.status === 'failed' && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3.5 py-2.5 text-sm text-red-700 ring-1 ring-red-200">
+          <p role="alert" className="rounded-lg bg-red-50 dark:bg-red-500/10 px-3.5 py-2.5 text-sm text-red-700 dark:text-red-300 ring-1 ring-red-200 dark:ring-red-500/30">
             {state.message}
           </p>
         )}
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-slate-600 dark:text-slate-400">
           Confirm to start using this address for sign-in and account emails.
         </p>
         <button type="button" onClick={confirm} disabled={state.status === 'saving'} className={buttonClass}>

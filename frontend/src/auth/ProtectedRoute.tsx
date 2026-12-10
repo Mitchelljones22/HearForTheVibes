@@ -8,7 +8,7 @@ export default function ProtectedRoute() {
   const location = useLocation();
 
   if (auth.status === 'loading') {
-    return <p role="status" className="p-8 text-sm text-slate-500">Loading…</p>;
+    return <p role="status" className="p-8 text-sm text-slate-500 dark:text-slate-400">Loading…</p>;
   }
   if (auth.status === 'signedOut') {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;

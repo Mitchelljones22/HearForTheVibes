@@ -1,1 +1,13 @@
 @import "tailwindcss";
+
+/* Dark mode follows the "dark" class on <html> (set by public/theme-init.js and src/theme/theme.ts),
+   so the user's choice in Settings wins over the device setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Native controls (scrollbars, date pickers, select menus) match the theme too. */
+:root { color-scheme: light; }
+:root.dark { color-scheme: dark; }
+
+/* Behind everything, so overscroll and short pages don't show a white edge in dark mode. */
+body { background-color: var(--color-slate-50); color: var(--color-slate-900); }
+:root.dark body { background-color: var(--color-slate-950); color: var(--color-slate-100); }

@@ -22,7 +22,7 @@ public class NotificationMailer {
 
     NotificationMailer(PlainTextMailer mailer, @Value("${app.base-url}") String baseUrl) {
         this.mailer = mailer;
-        this.settingsLink = UriComponentsBuilder.fromUriString(baseUrl).path("/profile").fragment("notifications")
+        this.settingsLink = UriComponentsBuilder.fromUriString(baseUrl).path("/settings")
                 .build().toUriString();
     }
 
