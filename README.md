@@ -10,7 +10,7 @@ Use Docker Compose to run the frontend, backend, and development database togeth
 | Backend | Java 25, Spring Boot 4.1.1, Maven Wrapper |
 | Database | PostgreSQL 17, stored in a persistent Docker volume |
 
-This configuration is for local development. The registration form creates accounts through the Spring Boot API. See [Registration](docs/Registration.md) for the request format, validation rules, and code walkthrough.
+This configuration is for local development. The registration form creates accounts through the Spring Boot API. See [Registration](docs/Registration.md) for the request format, validation rules, and code walkthrough, and [Password Reset](docs/Password-Reset.md) for the forgot-password and change-password flows.
 
 ## 1. Install the prerequisites
 
@@ -63,6 +63,7 @@ The first start downloads container images, Node dependencies, Maven, and Java d
 | --- | --- |
 | Frontend | [http://localhost:5173](http://localhost:5173) |
 | Backend | [http://localhost:8080](http://localhost:8080) |
+| Mailpit (emails sent by the app, such as password reset links) | [http://localhost:8025](http://localhost:8025) |
 
 The frontend displays the registration form. A 404 at the backend's root address is expected; the registration endpoint is `POST /api/auth/register`. Check the backend startup logs to confirm it is running.
 
@@ -108,7 +109,7 @@ docker compose exec backend sh ./mvnw test
 
 These use the container tools; no local Node or Java installation is required. Explicitly starting `database-test` enables that service's Compose `test` profile and waits for it to be healthy. To start the entire stack including the test database, use `docker compose --profile test up -d --wait`.
 
-Backend tests cover application startup, registration, and sessions. Spring's separate `test` profile selects the test database credentials and recreates the schema for each integration test class. The test service stores data in memory and discards it when the container stops. Stop it after testing with `docker compose stop database-test`. To remove the entire stack including the optional test service, use `docker compose --profile test down`.
+Backend tests cover application startup, registration, sessions, password reset and change, subscriptions, and Plaid. Spring's separate `test` profile selects the test database credentials and recreates the schema for each integration test class. The test service stores data in memory and discards it when the container stops. Stop it after testing with `docker compose stop database-test`. To remove the entire stack including the optional test service, use `docker compose --profile test down`.
 
 Run one backend test process at a time. Host and container test runs share the test database, so concurrent runs can reset each other's schema.
 
@@ -142,6 +143,24 @@ Keep `.env` compatible with both Compose and your shell. Use single quotes aroun
 The backend requires `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD`. The commands above connect it to the local development database on port 5432. Tests require `TEST_DATABASE_USERNAME` and `TEST_DATABASE_PASSWORD`. Their default URL connects to `TEST_DATABASE_NAME` on `localhost:5433`. Set `TEST_DATABASE_URL` to override that URL for another disposable PostgreSQL server. URLs use the JDBC format `jdbc:postgresql://host:port/database`.
 
 The test profile uses `create-drop`, which deletes and recreates tables. Point `TEST_DATABASE_*` only at a disposable test database. Use these custom environment variables instead of `SPRING_DATASOURCE_*`, which override the test profile and can send tests to the development database.
+
+## Backend layout
+
+Backend code is grouped by feature under `backend/src/main/java/com/hereforthevibes/backend`. Tests mirror these folders under `backend/src/test`.
+
+| Folder | Contents |
+| --- | --- |
+| `auth` | Registration, login, logout, and the session classes (`SessionUser`, `SessionValidationInterceptor`) |
+| `password` | Forgot password, reset password, reset tokens, and the password encoder. See [Password Reset](docs/Password-Reset.md) |
+| `profile` | The signed-in user's account settings (`ProfileController`) |
+| `user` | The `User` entity, its repository, and `UserResponse` |
+| `plaid` | Bank linking and subscription detection through Plaid |
+| `subscription` | The user's tracked subscriptions |
+| `mail` | `AccountMailer`, which writes and sends emails |
+| `common` | Shared helpers: validation annotations, error responses, `RateLimiter` |
+| `config` | Spring settings that belong to no single feature |
+
+A feature folder only reaches into another folder through its public classes. Put new code in the folder for its feature rather than the top level.
 
 ## Frontend-to-backend requests
 

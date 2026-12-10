@@ -4,17 +4,18 @@ import type { NotificationPreferences, PersonalInfo, UserProfile } from '../type
 
 // The only place the profile page gets or saves account data.
 //
-// PLACEHOLDER: the backend endpoints don't exist yet, so every function below
-// works on an in-memory copy of sample data (edits last until the page is
-// reloaded). To hook up the backend, replace each function body with the
-// fetch shown in its comment; the page doesn't need to change.
+// PLACEHOLDER: except changePassword, the backend endpoints don't exist yet, so
+// the other functions below work on an in-memory copy of sample data (edits last
+// until the page is reloaded). To hook up the backend, replace each function body
+// with the fetch shown in its comment; the page doesn't need to change.
 //
-// Backend contract (not built yet):
+// Backend contract:
 //   GET    /api/profile                 -> UserProfile for the logged-in user
 //   PUT    /api/profile                 body PersonalInfo -> updated UserProfile
 //                                       400/409 { errors: { fieldName: "message" } }
-//   POST   /api/profile/password        body { currentPassword, newPassword } -> 204
-//                                       400 { errors: { currentPassword: "..." } }
+//   POST   /api/profile/password        (built) body { currentPassword, newPassword } -> 204
+//                                       400 { errors: { currentPassword | newPassword: "..." } }
+//                                       401 not logged in, or signed out after 5 wrong tries
 //   PUT    /api/profile/notifications   body NotificationPreferences -> updated UserProfile
 //   PUT    /api/profile/two-factor      body { enabled } -> updated UserProfile
 //   DELETE /api/profile                 -> 204, ends the session
@@ -77,11 +78,23 @@ export async function updatePersonalInfo(info: PersonalInfo): Promise<UserProfil
   return placeholder;
 }
 
-// Backend: POST /api/profile/password; on 400 throw new ProfileError(errors).
+/** The backend ended the session (too many wrong current passwords): sign in again. */
+export class SessionEndedError extends Error {}
+
+// Real backend (see ProfileController.java). On success this browser stays signed in
+// and every other session for the account is signed out.
 export async function changePassword(currentPassword: string, newPassword: string): Promise<UserProfile> {
-  await pause();
-  void currentPassword; // unused until the backend checks it
-  void newPassword;
+  const res = await fetch('/api/profile/password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+  if (res.status === 401) throw new SessionEndedError('Your session ended. Sign in again.');
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw new ProfileError(data?.errors ?? { form: 'Your password could not be changed. Try again.' });
+  }
+  // The rest of the profile is still placeholder data, so only the date is updated here.
   placeholder = { ...current(), passwordLastChanged: daysFromToday(0) };
   return placeholder;
 }

@@ -7,7 +7,7 @@ import Analytics from './pages/Analytics';
 import Profile from './pages/Profile';
 import AppLayout from './layouts/AppLayout';
 import ProtectedRoute from './auth/ProtectedRoute';
-import ResetPassword from './pages/ResetPassword'; //go to http://127.0.0.1:5173/resetpassword?token=test in order to avoid the expired link error
+import ResetPassword from './pages/ResetPassword'; // opened from the emailed link: /resetpassword?token=...
 
 export default function App() {
   return (
