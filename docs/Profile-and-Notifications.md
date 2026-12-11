@@ -67,6 +67,29 @@ Body: `{ "token": "<43 characters>" }`.
 | `409` | `{ "errors": { "email" } }`: another account started using that email meanwhile |
 | `429` | More than 10 attempts in 15 minutes from one IP address |
 
+## Deleting the account
+
+On the Profile page, **Delete account** opens a form that asks for the password twice and a ticked "I understand this permanently deletes my account and can't be undone" box. The final button stays disabled until all three are filled in. On success the browser is signed out and sent to `/login`.
+
+### `DELETE /api/profile`
+
+Body: `{ "password", "confirmPassword", "confirmed": true }`. There is no user ID in the body: any `id` or `userId` sent is ignored, and the account is always the session's.
+
+- `204`: deleted. The session ends, and any other session of the account stops working.
+- `400` `{ errors: { password | confirmPassword | confirmed } }`: a field missing, the passwords don't match, the box isn't ticked, or the password is wrong. Wrong passwords count toward the same five-per-session limit as the other password forms.
+- `401`: not signed in, or signed out after too many wrong passwords.
+- `503` `{ errors: { form } }`: the database failed. Nothing was deleted.
+
+What gets deleted, all in one transaction (`AccountDeletionService`), so a failure deletes nothing:
+
+1. Linked banks: each access token is revoked at Plaid (`/item/remove`), then the user's `plaid_items` rows are deleted. A failed revoke is logged and the row is still deleted.
+2. The user's `subscriptions`.
+3. The `users` row. Its reset links, email change links, notification settings and sent-notification records go with it (`ON DELETE CASCADE`).
+
+Once the deletion has committed, a plain-text "Your HearForTheVibes account was deleted" email thanking the user, with an "Account life: <created> - <deleted>" line, goes to the address the account had (`AccountDeletedNotifier`). No email is sent when the deletion is refused or rolled back. Locally it shows up in Mailpit at http://localhost:8025.
+
+Every delete is filtered by the session's user ID, bound as a query parameter (Spring Data derived queries, no SQL built from strings), so no other account's data can be touched.
+
 ## Notifications
 
 Settings live in `notification_preferences`, one row per user, created the first time the user changes one. Until then the defaults apply: renewal reminders on, 3 days before; weekly summary and price change alerts off.

@@ -18,6 +18,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -28,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 /**
- * The logged-in user's account settings. The user always comes from the session, never from
+ * The logged-in user's account settings, and deleting the account. The user always comes from the session, never from
  * the URL or body, so nobody can read or change another person's profile.
  *
  *   GET  /api/profile           -> ProfileResponse
@@ -44,6 +45,11 @@ import java.util.Map;
  *        204  changed; this session stays signed in under a new ID, every other one ends
  *        400  { errors: { currentPassword } } wrong, or { errors: { newPassword } } weak or unchanged
  *        401  not logged in, or signed out after too many wrong current passwords
+ *
+ *   DELETE /api/profile         body { password, confirmPassword, confirmed: true }
+ *        204  account and everything it owns deleted; this session ends
+ *        400  { errors: { password | confirmPassword | confirmed } } missing, mismatched or wrong
+ *        401  not logged in, or signed out after too many wrong passwords
  */
 @RestController
 public class ProfileController {
@@ -52,10 +58,13 @@ public class ProfileController {
 
     private final PasswordChangeService passwordChangeService;
     private final ProfileService profileService;
+    private final AccountDeletionService accountDeletionService;
 
-    public ProfileController(PasswordChangeService passwordChangeService, ProfileService profileService) {
+    public ProfileController(PasswordChangeService passwordChangeService, ProfileService profileService,
+                             AccountDeletionService accountDeletionService) {
         this.passwordChangeService = passwordChangeService;
         this.profileService = profileService;
+        this.accountDeletionService = accountDeletionService;
     }
 
     @GetMapping("/api/profile")
@@ -98,10 +107,42 @@ public class ProfileController {
         }
     }
 
+    /** Deletes the session's own account. The account is never chosen by the request. */
+    @DeleteMapping("/api/profile")
+    public ResponseEntity<?> deleteAccount(@Valid @RequestBody DeleteAccountRequest request,
+                                           BindingResult bindingResult, HttpServletRequest httpRequest) {
+        Long userId = SessionUser.id(httpRequest);
+        if (userId == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        if (bindingResult.hasErrors()) return ApiErrors.fromValidation(bindingResult);
+        if (!request.passwordsMatch()) {
+            return ApiErrors.of(HttpStatus.BAD_REQUEST, "confirmPassword", "Passwords do not match.");
+        }
+
+        try {
+            accountDeletionService.delete(userId, request.password());
+        } catch (IncorrectPasswordException exception) {
+            return handleWrongPassword(httpRequest, userId, "password", "Password is incorrect.");
+        } catch (DataAccessException exception) {
+            // The transaction rolled back, so nothing was deleted.
+            log.error("Could not delete account {}", userId, exception);
+            return ApiErrors.of(HttpStatus.SERVICE_UNAVAILABLE, "form",
+                    "Your account could not be deleted right now. Nothing was removed. Try again.");
+        }
+        SessionUser.end(httpRequest);
+        log.info("Deleted account {} at the user's request", userId);
+        return ResponseEntity.noContent().build();
+    }
+
     private ResponseEntity<?> handleWrongCurrentPassword(HttpServletRequest httpRequest, Long userId,
                                                          IncorrectPasswordException exception) {
+        return handleWrongPassword(httpRequest, userId, "currentPassword", exception.getMessage());
+    }
+
+    // Wrong passwords on any profile form share one count per session.
+    private ResponseEntity<?> handleWrongPassword(HttpServletRequest httpRequest, Long userId,
+                                                  String field, String message) {
         if (SessionUser.recordFailedPasswordCheck(httpRequest) < MAX_FAILED_PASSWORD_CHECKS) {
-            return ApiErrors.of(HttpStatus.BAD_REQUEST, "currentPassword", exception.getMessage());
+            return ApiErrors.of(HttpStatus.BAD_REQUEST, field, message);
         }
         SessionUser.end(httpRequest);
         log.warn("Signed out user {} after {} wrong current passwords", userId, MAX_FAILED_PASSWORD_CHECKS);

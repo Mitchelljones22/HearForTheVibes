@@ -5,6 +5,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 /**
  * Writes account emails: password reset and email change. Links always start with the
@@ -13,6 +16,8 @@ import java.time.Duration;
  */
 @Component
 public class AccountMailer {
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US);
+
     private final PlainTextMailer mailer;
     private final String baseUrl;
 
@@ -44,6 +49,25 @@ public class AccountMailer {
                 If this wasn't you, reset your password right away from the sign-in page
                 and contact support.
                 """.formatted(firstName));
+    }
+
+    /**
+     * Sent to the address the account had, once it has been deleted. createdOn is null for
+     * accounts made before the creation date was recorded.
+     */
+    public void sendAccountDeletedNotice(String to, String firstName, LocalDate createdOn, LocalDate deletedOn) {
+        mailer.send(to, "Your HearForTheVibes account was deleted", """
+                Hi %s,
+
+                Thank you for using HearForTheVibes to keep track of your subscriptions.
+
+                Your account has been deleted, along with your tracked subscriptions, linked
+                banks and notification settings. You won't get any more emails from us.
+
+                Account life: %s - %s
+
+                If you didn't delete your account, contact support right away.
+                """.formatted(firstName, createdOn == null ? "unknown" : DATE.format(createdOn), DATE.format(deletedOn)));
     }
 
     /** Sent to the new address: the change only happens once this link is opened. */
