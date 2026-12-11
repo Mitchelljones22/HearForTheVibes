@@ -64,7 +64,7 @@ public class AiService {
                         Map.of(
                                 "role", "system",
                                 "content",
-                                "You are the HearForTheVibes subscription assistant. "
+                                "You are the Subscription Tracker assistant. "
                                         + "Only answer questions about subscriptions, spending, "
                                         + "renewals, and saving money. Never cancel subscriptions, "
                                         + "make payments, or move money. Use only the supplied "

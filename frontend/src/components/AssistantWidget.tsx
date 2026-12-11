@@ -138,7 +138,7 @@ export default function AssistantWidget() {
                     Spending assistant
                   </h2>
 
-                  <span className="rounded-full bg-green-50 dark:bg-green-500/10 px-2 py-0.5 text-[11px] font-semibold text-green-800 dark:text-green-200">
+                  <span className="rounded-full bg-green-50 dark:bg-green-500/10 px-2 py-0.5 text-[11px] font-semibold text-green-800 dark:text-green-300">
                 AI
               </span>
                 </div>
@@ -148,7 +148,7 @@ export default function AssistantWidget() {
                     type="button"
                     onClick={close}
                     aria-label="Close assistant"
-                    className="rounded-md p-1 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="rounded-md p-1 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400"
                 >
                   <CloseIcon className="h-5 w-5" />
                 </button>
@@ -190,7 +190,7 @@ export default function AssistantWidget() {
                           className={`rounded-xl px-3 py-2 text-sm ${
                               item.role === 'user'
                                   ? 'ml-6 bg-indigo-600 text-white'
-                                  : 'mr-4 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100'
+                                  : 'mr-4 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
                           }`}
                       >
                         <p className="whitespace-pre-wrap">{item.text}</p>
@@ -237,7 +237,7 @@ export default function AssistantWidget() {
                     maxLength={1000}
                     disabled={loading}
                     placeholder="Ask about your subscriptions..."
-                    className="min-w-0 flex-1 rounded-lg border border-slate-200 dark:border-slate-800 dark:bg-slate-800/50 px-3 py-2 text-sm dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-indigo-600 dark:focus:outline-indigo-400 disabled:opacity-50"
+                    className="min-w-0 flex-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/50 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-indigo-600 disabled:opacity-50"
                 />
 
                 <button
@@ -256,7 +256,7 @@ export default function AssistantWidget() {
             type="button"
             onClick={() => (open ? close() : setOpen(true))}
             aria-expanded={open}
-            className="flex items-center gap-2 rounded-full bg-indigo-600 py-3 pl-4 pr-5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/30 transition-colors hover:bg-indigo-700"
+            className="flex items-center gap-2 rounded-full bg-indigo-600 py-3 pl-4 pr-5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/30 transition-colors hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
         >
           <SparklesIcon className="h-5 w-5" />
           Ask AI
