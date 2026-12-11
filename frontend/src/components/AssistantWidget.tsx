@@ -14,11 +14,9 @@ interface ChatResponse {
 }
 
 const suggestions = [
-  'How can I save money on subscriptions?',
-  'What is HearForTheVibes?',
-  'How can I improve my resume?',
-  'How should I prepare for a career fair?',
-  'Give me common IT interview questions.',
+  'Where can I cut costs?',
+  'What renews this month?',
+  'Do I have overlapping services?',
 ];
 
 export default function AssistantWidget() {
@@ -46,7 +44,6 @@ export default function AssistantWidget() {
     }
 
     document.addEventListener('keydown', onKey);
-
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
@@ -138,7 +135,7 @@ export default function AssistantWidget() {
                       id={titleId}
                       className="text-sm font-semibold text-slate-900"
                   >
-                    HearForTheVibes AI Assistant
+                    Spending assistant
                   </h2>
 
                   <span className="rounded-full bg-green-50 px-2 py-0.5 text-[11px] font-semibold text-green-800">
@@ -161,9 +158,8 @@ export default function AssistantWidget() {
                 {messages.length === 0 && (
                     <>
                       <p className="text-sm text-slate-600">
-                        Ask me about subscriptions, saving money,
-                        HearForTheVibes, resumes, career fairs,
-                        and interview preparation.
+                        Ask me about your subscriptions, spending, renewals, and ways
+                        to save money.
                       </p>
 
                       <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -240,7 +236,7 @@ export default function AssistantWidget() {
                     onChange={e => setMessage(e.target.value)}
                     maxLength={1000}
                     disabled={loading}
-                    placeholder="Ask me anything..."
+                    placeholder="Ask about your subscriptions..."
                     className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-indigo-600 disabled:opacity-50"
                 />
 
