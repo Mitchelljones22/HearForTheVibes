@@ -86,7 +86,7 @@ class PasswordResetTests {
 
         SimpleMailMessage email = sentEmails(1).getFirst();
         assertThat(email.getTo()).containsExactly(EMAIL);
-        assertThat(email.getSubject()).isEqualTo("Reset your HearForTheVibes password");
+        assertThat(email.getSubject()).isEqualTo("Reset your Subscription Tracker password");
         String token = tokenFrom(email);
 
         List<PasswordResetToken> stored = resetTokens.findAll();
@@ -259,7 +259,7 @@ class PasswordResetTests {
 
         SimpleMailMessage notice = sentEmails(2).get(1);
         assertThat(notice.getTo()).containsExactly(EMAIL);
-        assertThat(notice.getSubject()).isEqualTo("Your HearForTheVibes password was changed");
+        assertThat(notice.getSubject()).isEqualTo("Your Subscription Tracker password was changed");
     }
 
     @Test

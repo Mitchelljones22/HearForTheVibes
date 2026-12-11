@@ -10,6 +10,8 @@ import type { NotificationPreferences, PersonalInfo, UpcomingRenewal, UserProfil
 //        opened; until then it comes back as pendingEmail.
 //        400/409/429 { errors: { fieldName | form: "message" } }
 //   POST /api/profile/password         body { currentPassword, newPassword } -> 204
+//   DELETE /api/profile                body { password, confirmPassword, confirmed: true } -> 204
+//        Deletes the account and everything it owns, and ends the session.
 //   POST /api/profile/email/confirm    body { token } -> { message, email }; 400 { errors: { token } }
 //   PUT  /api/profile/notifications    body NotificationPreferences -> NotificationPreferences
 //   GET  /api/notifications            -> UpcomingRenewal[]
@@ -67,6 +69,15 @@ export async function changePassword(currentPassword: string, newPassword: strin
   await send<void>('/api/profile/password', 'POST', { currentPassword, newPassword },
     'Your password could not be changed. Try again.');
   return getProfile();
+}
+
+/**
+ * Permanently deletes the signed-in account. The backend checks both passwords match the
+ * account and that `confirmed` is true, then ends the session.
+ */
+export function deleteAccount(password: string, confirmPassword: string, confirmed: boolean): Promise<void> {
+  return send('/api/profile', 'DELETE', { password, confirmPassword, confirmed },
+    'Your account could not be deleted. Try again.');
 }
 
 export function updateNotifications(notifications: NotificationPreferences): Promise<NotificationPreferences> {

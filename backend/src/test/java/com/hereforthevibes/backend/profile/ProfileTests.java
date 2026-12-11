@@ -267,7 +267,7 @@ class ProfileTests {
         List<SimpleMailMessage> sent = sentEmails(2);
         SimpleMailMessage link = emailTo(sent, NEW_EMAIL);
         SimpleMailMessage notice = emailTo(sent, EMAIL);
-        assertThat(link.getSubject()).isEqualTo("Confirm your new HearForTheVibes email");
+        assertThat(link.getSubject()).isEqualTo("Confirm your new Subscription Tracker email");
         assertThat(notice.getText()).contains(NEW_EMAIL).doesNotContain("confirm-email?token");
 
         // Only the hash is stored.
@@ -284,7 +284,7 @@ class ProfileTests {
 
         assertThat(users.findById(jane.getId()).orElseThrow().getEmail()).isEqualTo(NEW_EMAIL);
         SimpleMailMessage changed = sentEmails(3).stream()
-                .filter(m -> "Your HearForTheVibes email was changed".equals(m.getSubject()))
+                .filter(m -> "Your Subscription Tracker email was changed".equals(m.getSubject()))
                 .findFirst().orElseThrow();
         assertThat(changed.getTo()).containsExactly(EMAIL);
 

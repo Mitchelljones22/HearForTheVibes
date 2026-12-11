@@ -11,4 +11,7 @@ public interface PlaidItemRepository extends JpaRepository<PlaidItem, Long> {
 
     /** Only finds the bank when it belongs to this user. */
     Optional<PlaidItem> findByIdAndUser_Id(Long id, Long userId);
+
+    /** Deletes only this user's banks (bound parameter, filtered by owner). For account deletion. */
+    long deleteByUser_Id(Long userId);
 }

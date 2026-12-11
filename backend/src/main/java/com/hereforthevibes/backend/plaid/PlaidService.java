@@ -18,6 +18,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -94,16 +95,32 @@ public class PlaidService {
         Optional<PlaidItem> item = plaidItemRepository.findByIdAndUser_Id(bankId, userId);
         if (item.isEmpty()) return false;
 
-        if (configured) {
-            try {
-                execute(plaid.itemRemove(new ItemRemoveRequest().accessToken(item.get().getAccessToken())),
-                        "disconnect the bank");
-            } catch (PlaidApiException e) {
-                log.warn("Removing bank {} locally even though Plaid's item/remove failed", bankId);
-            }
-        }
+        revokeAccess(item.get());
         plaidItemRepository.delete(item.get());
         return true;
+    }
+
+    /**
+     * Disconnects every bank the user linked, for account deletion: each access token is revoked
+     * at Plaid, then only this user's rows are deleted. Runs in the caller's transaction.
+     */
+    @Transactional
+    public void removeAllBanks(Long userId) {
+        Objects.requireNonNull(userId, "userId");
+        linkedBanks(userId).forEach(this::revokeAccess);
+        plaidItemRepository.deleteByUser_Id(userId);
+    }
+
+    // Tells Plaid to revoke the access token. If that fails (e.g. the connection already
+    // expired), the local record is still deleted so the user isn't stuck with it.
+    private void revokeAccess(PlaidItem item) {
+        if (!configured) return;
+        try {
+            execute(plaid.itemRemove(new ItemRemoveRequest().accessToken(item.getAccessToken())),
+                    "disconnect the bank");
+        } catch (PlaidApiException e) {
+            log.warn("Removing bank {} locally even though Plaid's item/remove failed", item.getId());
+        }
     }
 
     /** Recurring outflows across all of the user's linked banks, soonest predicted charge first. */

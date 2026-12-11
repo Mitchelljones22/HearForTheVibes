@@ -5,6 +5,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 /**
  * Writes account emails: password reset and email change. Links always start with the
@@ -13,6 +16,8 @@ import java.time.Duration;
  */
 @Component
 public class AccountMailer {
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US);
+
     private final PlainTextMailer mailer;
     private final String baseUrl;
 
@@ -22,10 +27,10 @@ public class AccountMailer {
     }
 
     public void sendPasswordResetLink(String to, String firstName, String token, Duration validFor) {
-        mailer.send(to, "Reset your HearForTheVibes password", """
+        mailer.send(to, "Reset your Subscription Tracker password", """
                 Hi %s,
 
-                We received a request to reset the password for your HearForTheVibes account.
+                We received a request to reset the password for your Subscription Tracker account.
                 Use this link to choose a new password. It works once and expires in %d minutes:
 
                 %s
@@ -35,10 +40,10 @@ public class AccountMailer {
     }
 
     public void sendPasswordChangedNotice(String to, String firstName) {
-        mailer.send(to, "Your HearForTheVibes password was changed", """
+        mailer.send(to, "Your Subscription Tracker password was changed", """
                 Hi %s,
 
-                The password for your HearForTheVibes account was just changed, and every other
+                The password for your Subscription Tracker account was just changed, and every other
                 device signed in to your account was signed out.
 
                 If this wasn't you, reset your password right away from the sign-in page
@@ -46,12 +51,31 @@ public class AccountMailer {
                 """.formatted(firstName));
     }
 
-    /** Sent to the new address: the change only happens once this link is opened. */
-    public void sendEmailChangeLink(String to, String firstName, String token, Duration validFor) {
-        mailer.send(to, "Confirm your new HearForTheVibes email", """
+    /**
+     * Sent to the address the account had, once it has been deleted. createdOn is null for
+     * accounts made before the creation date was recorded.
+     */
+    public void sendAccountDeletedNotice(String to, String firstName, LocalDate createdOn, LocalDate deletedOn) {
+        mailer.send(to, "Your Subscription Tracker account was deleted", """
                 Hi %s,
 
-                Someone asked to use this address for a HearForTheVibes account. To confirm it,
+                Thank you for using Subscription Tracker to keep track of your subscriptions.
+
+                Your account has been deleted, along with your tracked subscriptions, linked
+                banks and notification settings. You won't get any more emails from us.
+
+                Account life: %s - %s
+
+                If you didn't delete your account, contact support right away.
+                """.formatted(firstName, createdOn == null ? "unknown" : DATE.format(createdOn), DATE.format(deletedOn)));
+    }
+
+    /** Sent to the new address: the change only happens once this link is opened. */
+    public void sendEmailChangeLink(String to, String firstName, String token, Duration validFor) {
+        mailer.send(to, "Confirm your new Subscription Tracker email", """
+                Hi %s,
+
+                Someone asked to use this address for a Subscription Tracker account. To confirm it,
                 open this link. It works once and expires in %d minutes:
 
                 %s
@@ -63,10 +87,10 @@ public class AccountMailer {
 
     /** Sent to the current address when a change is requested, so the owner can react before it's confirmed. */
     public void sendEmailChangeRequestedNotice(String to, String firstName, String newEmail) {
-        mailer.send(to, "An email change was requested for your HearForTheVibes account", """
+        mailer.send(to, "An email change was requested for your Subscription Tracker account", """
                 Hi %s,
 
-                Someone signed in to your HearForTheVibes account asked to change its email to:
+                Someone signed in to your Subscription Tracker account asked to change its email to:
 
                 %s
 
@@ -77,10 +101,10 @@ public class AccountMailer {
 
     /** Sent to the old address after the change is confirmed. */
     public void sendEmailChangedNotice(String to, String firstName, String newEmail) {
-        mailer.send(to, "Your HearForTheVibes email was changed", """
+        mailer.send(to, "Your Subscription Tracker email was changed", """
                 Hi %s,
 
-                Your HearForTheVibes account now uses this email address:
+                Your Subscription Tracker account now uses this email address:
 
                 %s
 

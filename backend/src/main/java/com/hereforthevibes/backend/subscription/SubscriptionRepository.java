@@ -16,6 +16,9 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
     /** Only finds the subscription when it belongs to this user. */
     Optional<Subscription> findByIdAndUser_Id(Long id, Long userId);
 
+    /** Deletes only this user's subscriptions (bound parameter, filtered by owner). For account deletion. */
+    long deleteByUser_Id(Long userId);
+
     boolean existsByUser_IdAndPlaidStreamId(Long userId, String plaidStreamId);
 
     /** One user's subscriptions with this status renewing from `from` to `to`, both included. */

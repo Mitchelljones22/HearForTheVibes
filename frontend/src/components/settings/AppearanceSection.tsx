@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { APP_NAME } from '../../config';
 import { useTheme, type Theme } from '../../theme/theme';
 import { MonitorIcon, MoonIcon, SunIcon } from '../icons';
 import ProfileSection from '../profile/ProfileSection';
@@ -17,7 +18,7 @@ export default function AppearanceSection() {
     <ProfileSection
       id="appearance"
       title="Appearance"
-      description="Choose how HearForTheVibes looks on this device."
+      description={`Choose your ${APP_NAME} theme.`}
       icon={<SunIcon className="h-5 w-5" />}
     >
       <fieldset>
