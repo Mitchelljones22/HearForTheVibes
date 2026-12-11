@@ -1,4 +1,4 @@
-# HearForTheVibes
+# Subscription Tracker
 
 ## Team development setup
 
