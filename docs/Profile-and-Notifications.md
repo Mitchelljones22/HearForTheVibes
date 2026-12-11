@@ -119,7 +119,9 @@ Times and "today" use `app.time-zone` (`APP_TIME_ZONE`, default `America/Chicago
 
 Each email is recorded in `sent_notifications` before it is sent, so a reminder goes out once per renewal date and a summary once per week, even after a restart. If sending fails, the record is removed and the next run retries. A reminder missed on its exact day still goes out the next day while the renewal is inside the window. Records are deleted after 60 days.
 
-Locally the emails land in Mailpit at [http://localhost:8025](http://localhost:8025). ### Demo: send the emails every minute
+Locally the emails land in Mailpit at [http://localhost:8025](http://localhost:8025).
+
+### Demo: send the emails every minute
 
 Adding a subscription doesn't send anything by itself; the jobs only run on their schedule. To demo them without waiting for 8:00, restart the backend with both schedules set to every minute (PowerShell: set `$env:REMINDER_CRON` and `$env:SUMMARY_CRON` instead):
 

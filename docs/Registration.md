@@ -10,7 +10,7 @@ The React form sends `POST /api/auth/register` through the Vite proxy with a JSO
 4. `RegistrationService` checks email and phone uniqueness, hashes the password, and saves a `User` through `UserRepository.saveAndFlush`. Database unique constraints also protect against concurrent duplicate registrations. If a save loses that race, the service checks the conflicting fields again after rollback.
 5. The controller returns an account ID and success message. It does not return the entity or its password hash.
 
-`PasswordConfig` uses Spring Security's crypto module with PBKDF2-HMAC-SHA256, a random 16-byte salt, and 600,000 iterations. Stored hashes include an algorithm identifier. Future login code should inject the same `PasswordEncoder` and call `matches`, rather than comparing freshly generated hashes. This dependency does not enable login security filters.
+`PasswordConfig` uses Spring Security's crypto module with PBKDF2-HMAC-SHA256, a random 16-byte salt, and 600,000 iterations. Stored hashes include an algorithm identifier. Login (`LoginService`) checks passwords with the same `PasswordEncoder` and `matches`, rather than comparing freshly generated hashes. This dependency does not enable Spring Security's login filters. See [Login and Sessions](Login-and-Sessions.md).
 
 The request's password is excluded from JSON serialization, and its `toString` is redacted. Validation and malformed-request responses contain messages only, never rejected values. Do not add request-body or password logging.
 
@@ -24,7 +24,7 @@ The request's password is excluded from JSON serialization, and its `toString` i
 | `409 Conflict` | Email or phone already registered | `{"errors":{"phone":"Phone number already registered."}}` |
 | `503 Service Unavailable` | Database operation failed | `{"errors":{"form":"Registration is temporarily unavailable. Try again."}}` |
 
-The form displays field errors beside inputs and general errors above the form. During submission, fields and the submit button are disabled. Success clears the form, including both password fields, and displays confirmation. Login is not implemented by this change.
+The form displays field errors beside inputs and general errors above the form. During submission, fields and the submit button are disabled. Success clears the form, including both password fields, and sends the user to the login page to sign in (see [Login and Sessions](Login-and-Sessions.md)).
 
 ## Verification
 
