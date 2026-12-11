@@ -11,7 +11,30 @@ Use Docker Compose to run the frontend, backend, and development database togeth
 | Database | PostgreSQL 17, stored in a persistent Docker volume |
 | Email (local) | Mailpit, which catches every email the app sends |
 
-This configuration is for local development. The registration form creates accounts through the Spring Boot API. See [Registration](docs/Registration.md) for the request format, validation rules, and code walkthrough, [Password Reset](docs/Password-Reset.md) for the forgot-password and change-password flows, [Profile and Notifications](docs/Profile-and-Notifications.md) for the Profile and Settings pages, email change, dark mode, and notification emails, and [Plaid Sandbox](docs/Plaid-Sandbox.md) for bank linking.
+This configuration is for local development.
+
+### What the app does
+
+Signed-in users track their subscriptions in one place:
+
+- **Dashboard**: monthly and yearly spend, active subscription count, next renewal, and the subscription list. Subscriptions are added by hand or from charges found on a linked bank.
+- **Analytics**: spending trend and category breakdown.
+- **Profile**: name, email, phone, password, and account deletion.
+- **Settings**: light, dark, or system theme, notification emails, and linked banks.
+- **AI assistant**: a chat helper on every signed-in page that answers questions about the user's subscriptions.
+
+### Feature docs
+
+| Doc | Covers |
+| --- | --- |
+| [Registration](docs/Registration.md) | Creating an account: request format, validation rules, password hashing |
+| [Login and Sessions](docs/Login-and-Sessions.md) | Signing in and out, the session cookie, protected pages |
+| [Password Reset](docs/Password-Reset.md) | Forgot-password and change-password flows |
+| [Profile and Notifications](docs/Profile-and-Notifications.md) | Profile and Settings pages, email change, account deletion, dark mode, notification emails |
+| [Plaid Sandbox](docs/Plaid-Sandbox.md) | Bank linking and the subscriptions API |
+| [AI Assistant](docs/AI-Assistant.md) | The chat helper, its Groq API key, and what data it sends |
+
+Class documents (charter, plan, requirements, architecture, test documents, user guide) are linked from the files in [docs](docs).
 
 ## 1. Install the prerequisites
 
@@ -46,7 +69,7 @@ Before the first start, create your local settings from the repository root:
 cp .env.sample .env
 ```
 
-In Windows PowerShell, use `Copy-Item .env.sample .env`. Set both passwords in `.env` before initializing fresh databases. Git ignores `.env` and other `.env.*` files except `.env.sample`. Keep real credentials in the ignored file.
+In Windows PowerShell, use `Copy-Item .env.sample .env`. Set both database passwords in `.env` before initializing fresh databases. The Plaid and Groq keys are optional: without them the app still runs, but bank linking and the AI assistant say they are unavailable. See [Plaid Sandbox](docs/Plaid-Sandbox.md#setup-each-developer) and [AI Assistant](docs/AI-Assistant.md#setup) to get keys. Git ignores `.env` and other `.env.*` files except `.env.sample`. Keep real credentials in the ignored file.
 
 `DATABASE_URL` is the full JDBC connection URL passed directly to the backend. The sample connects to the local Docker database. `DATABASE_NAME` tells PostgreSQL which local database to create. If you change that name, also update the database name at the end of `DATABASE_URL`. If you already have a `.env` from an earlier version, add the `DATABASE_URL` entry from `.env.sample` and match it to your database name.
 
@@ -66,7 +89,7 @@ The first start downloads container images, Node dependencies, Maven, and Java d
 | Backend | [http://localhost:8080](http://localhost:8080) |
 | Mailpit (emails sent by the app, such as password reset links) | [http://localhost:8025](http://localhost:8025) |
 
-The frontend displays the registration form. A 404 at the backend's root address is expected; the registration endpoint is `POST /api/auth/register`. Check the backend startup logs to confirm it is running.
+The frontend opens on the login page. On a fresh database, choose **Register** to create an account first. A 404 at the backend's root address is expected, because every backend route starts with `/api`. Check the backend startup logs to confirm it is running.
 
 Keep this terminal open to see logs. Alternatively, start in the background with `docker compose up -d`.
 
@@ -79,6 +102,8 @@ Locally, the app never sends real email. Every email goes to Mailpit, which star
 | Password reset link | Someone requests a reset on the Forgot password page |
 | Confirm your new email | A signed-in user changes their email on the Profile page. The link goes to the new address. |
 | Email change notice | Sent to the old address when a change is requested and again when it is confirmed |
+| Password changed | After a password is reset or changed on the Profile page |
+| Account deleted | After a user deletes their account, sent to the address the account had |
 | Renewal reminder | Daily at 8:00, for active subscriptions renewing within the user's reminder window (1, 3, or 7 days) |
 | Weekly summary | Mondays at 8:00, for users who turned it on in Settings |
 
@@ -131,7 +156,7 @@ docker compose exec backend sh ./mvnw test
 
 These use the container tools; no local Node or Java installation is required. Explicitly starting `database-test` enables that service's Compose `test` profile and waits for it to be healthy. To start the entire stack including the test database, use `docker compose --profile test up -d --wait`.
 
-Backend tests cover application startup, registration, sessions, password reset and change, the profile and member-since date, email change, notification settings and emails, subscriptions, and Plaid. Tests replace the mail sender with a mock, so they never send email or need Mailpit. Spring's separate `test` profile selects the test database credentials and recreates the schema for each integration test class. The test service stores data in memory and discards it when the container stops. Stop it after testing with `docker compose stop database-test`. To remove the entire stack including the optional test service, use `docker compose --profile test down`.
+Backend tests cover application startup, registration, sessions, password reset and change, the profile and member-since date, email change, account deletion, notification settings and emails, subscriptions, Plaid, and AI assistant request validation. Tests replace the mail sender with a mock, so they never send email or need Mailpit. Spring's separate `test` profile selects the test database credentials and recreates the schema for each integration test class. The test service stores data in memory and discards it when the container stops. Stop it after testing with `docker compose stop database-test`. To remove the entire stack including the optional test service, use `docker compose --profile test down`.
 
 Run one backend test process at a time. Host and container test runs share the test database, so concurrent runs can reset each other's schema.
 
@@ -174,12 +199,13 @@ Backend code is grouped by feature under `backend/src/main/java/com/hereforthevi
 | --- | --- |
 | `auth` | Registration, login, logout, and the session classes (`SessionUser`, `SessionValidationInterceptor`) |
 | `password` | Forgot password, reset password, reset tokens, and the password encoder. See [Password Reset](docs/Password-Reset.md) |
-| `profile` | The signed-in user's profile: view and edit it, change the password. See [Profile and Notifications](docs/Profile-and-Notifications.md) |
+| `profile` | The signed-in user's profile: view and edit it, change the password, delete the account. See [Profile and Notifications](docs/Profile-and-Notifications.md) |
 | `emailchange` | Changing the account email through a confirmation link sent to the new address |
 | `notification` | Notification settings, renewal popups, and the reminder and weekly summary emails |
 | `user` | The `User` entity, its repository, and `UserResponse` |
 | `plaid` | Bank linking and subscription detection through Plaid |
 | `subscription` | The user's tracked subscriptions |
+| `ai` | The AI assistant's chat endpoint and its Groq client. See [AI Assistant](docs/AI-Assistant.md) |
 | `mail` | `AccountMailer` and `NotificationMailer`, which write the plain-text emails |
 | `common` | Shared helpers: validation annotations, error responses, `RateLimiter`, `SecureTokens`, `AppTime` |
 | `config` | Spring settings that belong to no single feature |
@@ -243,6 +269,7 @@ Follow the official [Supabase Spring Boot guide](https://supabase.com/docs/guide
 | Backend tests cannot connect to PostgreSQL | Run `docker compose up -d --wait database-test`, then check `docker compose logs database-test`. |
 | Frontend appears before backend is ready | Wait for Spring Boot's startup message; inspect `docker compose logs backend` if it exits. |
 | `/api/...` returns 404 | Confirm that the backend implements that exact route. Registration uses `POST /api/auth/register`. |
+| The AI assistant says it is unavailable | Set `GROQ_API_KEY` in `.env`, run `docker compose up -d`, and check `docker compose logs backend` for Groq errors. |
 | An expected email does not appear in Mailpit | Check `docker compose ps` for the `mailpit` service and `docker compose logs backend` for mail errors. Reminder and summary emails only go out on their schedule; see [Emails and Mailpit](#emails-and-mailpit). |
 | `npm ci` reports a lockfile mismatch | Ensure `package.json` and `package-lock.json` came from the same dependency update. |
 | Java edits do not take effect | Run `docker compose restart backend`; automatic Java reload is not configured. |
