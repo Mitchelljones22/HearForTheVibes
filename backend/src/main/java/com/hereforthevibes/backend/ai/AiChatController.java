@@ -1,9 +1,9 @@
 
 package com.hereforthevibes.backend.ai;
 
-import com.hereforthevibes.backend.SessionUser;
-import com.hereforthevibes.backend.Subscription;
-import com.hereforthevibes.backend.SubscriptionService;
+import com.hereforthevibes.backend.auth.SessionUser;
+import com.hereforthevibes.backend.subscription.Subscription;
+import com.hereforthevibes.backend.subscription.SubscriptionService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;

@@ -16,9 +16,9 @@ type LoadState =
 
 function Panel({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
-    <section className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-      <h2 className="text-base font-semibold text-slate-900">{title}</h2>
-      <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>
+    <section className="rounded-xl bg-white dark:bg-slate-900 p-6 shadow-sm ring-1 ring-slate-200 dark:ring-slate-800">
+      <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+      <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>
       <div className="mt-6">{children}</div>
     </section>
   );
@@ -54,16 +54,16 @@ export default function Analytics() {
   return (
     <div className="mx-auto max-w-6xl">
       <div className="mt-2">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Analytics &amp; Spend</h1>
-        <p className="mt-1 text-sm text-slate-500">Where your money goes and what is coming up.</p>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Analytics &amp; Spend</h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Where your money goes and what is coming up.</p>
       </div>
 
       {state.status === 'loading' && (
-        <p role="status" className="mt-10 text-sm text-slate-500">Loading your subscriptions…</p>
+        <p role="status" className="mt-10 text-sm text-slate-500 dark:text-slate-400">Loading your subscriptions…</p>
       )}
 
       {state.status === 'error' && (
-        <p role="alert" className="mt-8 rounded-xl bg-rose-50 p-5 text-sm text-rose-800 ring-1 ring-rose-200">
+        <p role="alert" className="mt-8 rounded-xl bg-rose-50 dark:bg-rose-500/10 p-5 text-sm text-rose-800 dark:text-rose-200 ring-1 ring-rose-200 dark:ring-rose-500/30">
           {state.message}
         </p>
       )}

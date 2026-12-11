@@ -123,22 +123,22 @@ export default function AssistantWidget() {
             <section
                 role="dialog"
                 aria-labelledby={titleId}
-                className="w-[min(22rem,calc(100vw-2.5rem))] rounded-2xl bg-white shadow-xl ring-1 ring-slate-900/10"
+                className="w-[min(22rem,calc(100vw-2.5rem))] rounded-2xl bg-white dark:bg-slate-900 shadow-xl ring-1 ring-slate-900/10 dark:ring-white/10"
             >
-              <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
+              <header className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 px-4 py-3">
                 <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
                 <SparklesIcon className="h-4.5 w-4.5" />
               </span>
 
                   <h2
                       id={titleId}
-                      className="text-sm font-semibold text-slate-900"
+                      className="text-sm font-semibold text-slate-900 dark:text-slate-100"
                   >
                     Spending assistant
                   </h2>
 
-                  <span className="rounded-full bg-green-50 px-2 py-0.5 text-[11px] font-semibold text-green-800">
+                  <span className="rounded-full bg-green-50 dark:bg-green-500/10 px-2 py-0.5 text-[11px] font-semibold text-green-800 dark:text-green-200">
                 AI
               </span>
                 </div>
@@ -148,7 +148,7 @@ export default function AssistantWidget() {
                     type="button"
                     onClick={close}
                     aria-label="Close assistant"
-                    className="rounded-md p-1 text-slate-500 hover:bg-slate-100"
+                    className="rounded-md p-1 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
                 >
                   <CloseIcon className="h-5 w-5" />
                 </button>
@@ -157,12 +157,12 @@ export default function AssistantWidget() {
               <div className="max-h-80 overflow-y-auto px-4 py-4">
                 {messages.length === 0 && (
                     <>
-                      <p className="text-sm text-slate-600">
+                      <p className="text-sm text-slate-600 dark:text-slate-400">
                         Ask me about your subscriptions, spending, renewals, and ways
                         to save money.
                       </p>
 
-                      <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                         Try asking
                       </p>
 
@@ -173,7 +173,7 @@ export default function AssistantWidget() {
                                   type="button"
                                   disabled={loading}
                                   onClick={() => sendMessage(s)}
-                                  className="rounded-full bg-slate-100 px-3 py-1.5 text-xs text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-50"
+                                  className="rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 hover:text-indigo-700 dark:hover:text-indigo-300 disabled:opacity-50"
                               >
                                 {s}
                               </button>
@@ -190,13 +190,13 @@ export default function AssistantWidget() {
                           className={`rounded-xl px-3 py-2 text-sm ${
                               item.role === 'user'
                                   ? 'ml-6 bg-indigo-600 text-white'
-                                  : 'mr-4 bg-slate-100 text-slate-800'
+                                  : 'mr-4 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100'
                           }`}
                       >
                         <p className="whitespace-pre-wrap">{item.text}</p>
 
                         {item.role === 'assistant' && item.aiGenerated && (
-                            <p className="mt-2 text-[10px] text-slate-500">
+                            <p className="mt-2 text-[10px] text-slate-500 dark:text-slate-400">
                               AI-generated
                             </p>
                         )}
@@ -204,7 +204,7 @@ export default function AssistantWidget() {
                   ))}
 
                   {loading && (
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         AI is thinking...
                       </p>
                   )}
@@ -213,14 +213,14 @@ export default function AssistantWidget() {
                 </div>
 
                 {error && (
-                    <p role="alert" className="mt-3 text-xs text-red-600">
+                    <p role="alert" className="mt-3 text-xs text-red-600 dark:text-red-400">
                       {error}
                     </p>
                 )}
               </div>
 
               <form
-                  className="flex gap-2 border-t border-slate-200 p-3"
+                  className="flex gap-2 border-t border-slate-200 dark:border-slate-800 p-3"
                   onSubmit={e => {
                     e.preventDefault();
                     sendMessage();
@@ -237,7 +237,7 @@ export default function AssistantWidget() {
                     maxLength={1000}
                     disabled={loading}
                     placeholder="Ask about your subscriptions..."
-                    className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-indigo-600 disabled:opacity-50"
+                    className="min-w-0 flex-1 rounded-lg border border-slate-200 dark:border-slate-800 dark:bg-slate-800/50 px-3 py-2 text-sm dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-indigo-600 dark:focus:outline-indigo-400 disabled:opacity-50"
                 />
 
                 <button

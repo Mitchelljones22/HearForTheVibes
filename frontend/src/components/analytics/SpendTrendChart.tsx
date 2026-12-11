@@ -28,7 +28,7 @@ export default function SpendTrendChart({ buckets }: { buckets: MonthBucket[] })
     <figure className="m-0">
       <div className="flex gap-3">
         {/* Y axis */}
-        <div className="relative h-56 w-10 shrink-0 text-right text-xs text-slate-500" aria-hidden="true">
+        <div className="relative h-56 w-10 shrink-0 text-right text-xs text-slate-500 dark:text-slate-400" aria-hidden="true">
           {ticks.map((t) => (
             <span key={t} className="absolute right-0" style={{ bottom: `${(t / max) * 100}%`, transform: 'translateY(50%)' }}>
               {compact(t)}
@@ -39,7 +39,7 @@ export default function SpendTrendChart({ buckets }: { buckets: MonthBucket[] })
         {/* Plot */}
         <div className="relative h-56 flex-1">
           {ticks.map((t) => (
-            <div key={t} aria-hidden="true" className="absolute inset-x-0 border-t border-slate-200" style={{ bottom: `${(t / max) * 100}%` }} />
+            <div key={t} aria-hidden="true" className="absolute inset-x-0 border-t border-slate-200 dark:border-slate-800" style={{ bottom: `${(t / max) * 100}%` }} />
           ))}
           <div className="absolute inset-0 flex">
             {buckets.map((b, i) => {
@@ -47,9 +47,9 @@ export default function SpendTrendChart({ buckets }: { buckets: MonthBucket[] })
               return (
                 <div key={b.month.toISOString()} tabIndex={0} role="img"
                      aria-label={`${monthLong.format(b.month)}: ${formatCurrency(b.total)}`}
-                     className="group relative flex h-full flex-1 items-end justify-center rounded-md px-0.5 sm:px-1 outline-none hover:bg-slate-100/70 focus-visible:bg-slate-100/70 focus-visible:ring-2 focus-visible:ring-indigo-500">
+                     className="group relative flex h-full flex-1 items-end justify-center rounded-md px-0.5 sm:px-1 outline-none hover:bg-slate-100/70 dark:hover:bg-slate-800/70 focus-visible:bg-slate-100/70 dark:focus-visible:bg-slate-800/70 focus-visible:ring-2 focus-visible:ring-indigo-500">
                   {i === peakIndex && b.total > 0 && (
-                    <span className="absolute text-xs font-semibold text-slate-700"
+                    <span className="absolute text-xs font-semibold text-slate-700 dark:text-slate-300"
                           style={{ bottom: `calc(${(b.total / max) * 100}% + 4px)` }}>
                       {formatCurrency(b.total)}
                     </span>
@@ -58,7 +58,7 @@ export default function SpendTrendChart({ buckets }: { buckets: MonthBucket[] })
                        style={{ height: `${(b.total / max) * 100}%` }} />
 
                   {/* Tooltip */}
-                  <div className={`pointer-events-none absolute bottom-full z-10 mb-2 hidden w-48 rounded-lg bg-slate-900 p-3 text-xs text-white shadow-lg group-hover:block group-focus-visible:block ${align}`}>
+                  <div className={`pointer-events-none absolute bottom-full z-10 mb-2 hidden w-48 rounded-lg bg-slate-900 dark:bg-slate-700 p-3 text-xs text-white shadow-lg group-hover:block group-focus-visible:block ${align}`}>
                     <p className="font-semibold">{monthLong.format(b.month)}</p>
                     <p className="mt-0.5 text-slate-300">{formatCurrency(b.total)} in {b.charges.length} charge{b.charges.length === 1 ? '' : 's'}</p>
                     {b.charges.length > 0 && (
@@ -69,7 +69,7 @@ export default function SpendTrendChart({ buckets }: { buckets: MonthBucket[] })
                             <span className="tabular-nums">{formatCurrency(c.amount)}</span>
                           </li>
                         ))}
-                        {b.charges.length > 4 && <li className="text-slate-400">+{b.charges.length - 4} more</li>}
+                        {b.charges.length > 4 && <li className="text-slate-400 dark:text-slate-500">+{b.charges.length - 4} more</li>}
                       </ul>
                     )}
                   </div>
@@ -81,7 +81,7 @@ export default function SpendTrendChart({ buckets }: { buckets: MonthBucket[] })
       </div>
 
       {/* X axis */}
-      <div className="ml-[3.25rem] mt-2 flex text-xs text-slate-500" aria-hidden="true">
+      <div className="ml-[3.25rem] mt-2 flex text-xs text-slate-500 dark:text-slate-400" aria-hidden="true">
         {buckets.map((b) => (
           <span key={b.month.toISOString()} className="flex-1 text-center">
             {/* One letter on phones so 12 labels fit. */}

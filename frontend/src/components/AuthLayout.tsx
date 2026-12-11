@@ -89,17 +89,17 @@ export default function AuthLayout({ title, subtitle, children }: AuthLayoutProp
     <div className="min-h-screen md:flex">
       <BrandPanel />
 
-      <main className="flex min-h-screen flex-1 items-center justify-center bg-slate-100 px-4 py-10 md:w-1/2">
-        <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-lg shadow-slate-900/5 ring-1 ring-slate-900/5">
+      <main className="flex min-h-screen flex-1 items-center justify-center bg-slate-100 dark:bg-slate-950 px-4 py-10 md:w-1/2">
+        <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 p-8 shadow-lg shadow-slate-900/5 ring-1 ring-slate-900/5 dark:ring-white/10">
           <div className="flex items-center justify-center gap-2 mb-5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
               <LogoMark className="h-4 w-4" />
             </div>
-            <span className="text-xl font-bold tracking-tight text-slate-900">{APP_NAME}</span>
+            <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{APP_NAME}</span>
           </div>
 
-          <h1 className="text-center text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
-          <p className="mt-1.5 text-center text-sm text-slate-500">{subtitle}</p>
+          <h1 className="text-center text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{title}</h1>
+          <p className="mt-1.5 text-center text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>
 
           {children}
         </div>

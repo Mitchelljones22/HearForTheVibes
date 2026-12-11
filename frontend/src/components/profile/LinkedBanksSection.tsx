@@ -58,37 +58,37 @@ export default function LinkedBanksSection({ banks, loadError, onChanged }: Prop
       {shownError && <p role="alert" className={`mb-3 ${errorNote}`}>{shownError}</p>}
 
       {banks === null && !loadError && (
-        <p role="status" className="text-sm text-slate-500">Loading your banks…</p>
+        <p role="status" className="text-sm text-slate-500 dark:text-slate-400">Loading your banks…</p>
       )}
 
       {banks !== null && banks.length === 0 && (
-        <p className="text-sm text-slate-500">No banks linked yet.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">No banks linked yet.</p>
       )}
 
       {linked && (
-        <ul className="divide-y divide-slate-200 rounded-lg ring-1 ring-slate-200">
+        <ul className="divide-y divide-slate-200 dark:divide-slate-800 rounded-lg ring-1 ring-slate-200 dark:ring-slate-800">
           {banks.map((bank) => (
             <li key={bank.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div>
-                <p className="text-sm font-medium text-slate-900">{bankName(bank)}</p>
-                <p className="text-sm text-slate-500">Linked {formatDate(bank.linkedAt.slice(0, 10))}</p>
+                <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{bankName(bank)}</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">Linked {formatDate(bank.linkedAt.slice(0, 10))}</p>
               </div>
               {confirmingId === bank.id ? (
                 <div className="flex items-center gap-1">
-                  <span className="mr-1 text-sm text-slate-600">Remove {bankName(bank)}?</span>
+                  <span className="mr-1 text-sm text-slate-600 dark:text-slate-400">Remove {bankName(bank)}?</span>
                   <button type="button" onClick={() => handleRemove(bank)} disabled={removingId === bank.id}
-                          className={`rounded-lg px-3 py-1.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50 ${focusRing}`}>
+                          className={`rounded-lg px-3 py-1.5 text-sm font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/10 disabled:opacity-50 ${focusRing}`}>
                     {removingId === bank.id ? 'Removing…' : 'Yes, remove'}
                   </button>
                   <button type="button" onClick={() => setConfirmingId(null)} disabled={removingId === bank.id}
-                          className={`rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-50 ${focusRing}`}>
+                          className={`rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 ${focusRing}`}>
                     Keep
                   </button>
                 </div>
               ) : (
                 <button type="button" onClick={() => setConfirmingId(bank.id)}
                         aria-label={`Remove ${bankName(bank)}`}
-                        className={`rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 ${focusRing}`}>
+                        className={`rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 ${focusRing}`}>
                   Remove
                 </button>
               )}
