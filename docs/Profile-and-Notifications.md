@@ -86,7 +86,7 @@ What gets deleted, all in one transaction (`AccountDeletionService`), so a failu
 2. The user's `subscriptions`.
 3. The `users` row. Its reset links, email change links, notification settings and sent-notification records go with it (`ON DELETE CASCADE`).
 
-Once the deletion has committed, a plain-text "Your HearForTheVibes account was deleted" email thanking the user, with an "Account life: <created> - <deleted>" line, goes to the address the account had (`AccountDeletedNotifier`). No email is sent when the deletion is refused or rolled back. Locally it shows up in Mailpit at http://localhost:8025.
+Once the deletion has committed, a plain-text "Your Subscription Tracker account was deleted" email thanking the user, with an "Account life: <created> - <deleted>" line, goes to the address the account had (`AccountDeletedNotifier`). No email is sent when the deletion is refused or rolled back. Locally it shows up in Mailpit at http://localhost:8025.
 
 Every delete is filtered by the session's user ID, bound as a query parameter (Spring Data derived queries, no SQL built from strings), so no other account's data can be touched.
 

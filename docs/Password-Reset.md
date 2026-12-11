@@ -14,7 +14,7 @@ Emails go to [Mailpit](https://mailpit.axllent.org/), a container that catches e
 | Setting | Compose value | Purpose |
 | --- | --- | --- |
 | `MAIL_HOST` / `MAIL_PORT` | `mailpit` / `1025` | SMTP server |
-| `MAIL_FROM` | `HearForTheVibes <no-reply@hearforthevibes.local>` (default) | Sender address |
+| `MAIL_FROM` | `Subscription Tracker <no-reply@hearforthevibes.local>` (default) | Sender address |
 | `APP_BASE_URL` | `http://localhost:5173` | Start of every emailed link |
 
 When the backend runs on the host, the defaults in `application.properties` point to Mailpit on `localhost:1025`. Mailpit is for development only: links in it work, so never point a real deployment at it.

@@ -102,10 +102,10 @@ class AccountDeletionTests {
         verify(mailSender, timeout(MAIL_WAIT_MS).times(1)).send(captor.capture());
         SimpleMailMessage email = captor.getValue();
         assertThat(email.getTo()).containsExactly(JANE);
-        assertThat(email.getSubject()).isEqualTo("Your HearForTheVibes account was deleted");
+        assertThat(email.getSubject()).isEqualTo("Your Subscription Tracker account was deleted");
         DateTimeFormatter date = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US);
         String created = date.format(time.dateOf(jane.getCreatedAt()));
-        assertThat(email.getText()).contains("Hi Jane,").contains("Thank you for using HearForTheVibes")
+        assertThat(email.getText()).contains("Hi Jane,").contains("Thank you for using Subscription Tracker")
                 .contains("Account life: " + created + " - " + date.format(time.today()));
     }
 
