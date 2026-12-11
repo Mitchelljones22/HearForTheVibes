@@ -1,5 +1,6 @@
 package com.hereforthevibes.backend.password;
 
+import com.hereforthevibes.backend.common.SecureTokens;
 import com.hereforthevibes.backend.user.User;
 import com.hereforthevibes.backend.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -55,7 +56,7 @@ class PasswordResetTests {
     private static final String PASSWORD = "OldPassword123!";
     private static final String NEW_PASSWORD = "NewPassword456!";
     private static final Pattern LINK = Pattern.compile(
-            "http://localhost:5173/resetpassword\\?token=(" + ResetTokens.FORMAT + ")");
+            "http://localhost:5173/resetpassword\\?token=(" + SecureTokens.FORMAT + ")");
     private static final long MAIL_WAIT_MS = 5000;
 
     @Autowired MockMvc mvc;
@@ -91,7 +92,7 @@ class PasswordResetTests {
         List<PasswordResetToken> stored = resetTokens.findAll();
         assertThat(stored).hasSize(1);
         PasswordResetToken row = stored.getFirst();
-        assertThat(resetTokens.findByTokenHash(ResetTokens.hash(token))).isPresent();
+        assertThat(resetTokens.findByTokenHash(SecureTokens.hash(token))).isPresent();
         assertThat(resetTokens.findByTokenHash(token)).isEmpty();
         assertThat(Duration.between(row.getCreatedAt(), row.getExpiresAt())).isEqualTo(Duration.ofMinutes(15));
         assertThat(row.getUsedAt()).isNull();
@@ -194,9 +195,9 @@ class PasswordResetTests {
 
     @Test
     void expiredLinkIsRejected() throws Exception {
-        String token = ResetTokens.generate();
+        String token = SecureTokens.generate();
         Instant created = Instant.now().minus(Duration.ofMinutes(20));
-        resetTokens.save(new PasswordResetToken(jane, ResetTokens.hash(token), created,
+        resetTokens.save(new PasswordResetToken(jane, SecureTokens.hash(token), created,
                 created.plus(PasswordResetService.TOKEN_LIFETIME)));
 
         resetPassword(token, NEW_PASSWORD).andExpect(status().isBadRequest())
@@ -206,7 +207,7 @@ class PasswordResetTests {
 
     @Test
     void unknownAndMalformedTokensGetTheSameAnswer() throws Exception {
-        String unknown = resetPassword(ResetTokens.generate(), NEW_PASSWORD).andExpect(status().isBadRequest())
+        String unknown = resetPassword(SecureTokens.generate(), NEW_PASSWORD).andExpect(status().isBadRequest())
                 .andReturn().getResponse().getContentAsString();
         String malformed = resetPassword("' OR 1=1 --", NEW_PASSWORD).andExpect(status().isBadRequest())
                 .andReturn().getResponse().getContentAsString();
@@ -264,9 +265,9 @@ class PasswordResetTests {
     @Test
     void resetAttemptsAreLimited() throws Exception {
         for (int i = 0; i < 10; i++) {
-            resetPassword(ResetTokens.generate(), NEW_PASSWORD).andExpect(status().isBadRequest());
+            resetPassword(SecureTokens.generate(), NEW_PASSWORD).andExpect(status().isBadRequest());
         }
-        resetPassword(ResetTokens.generate(), NEW_PASSWORD).andExpect(status().isTooManyRequests());
+        resetPassword(SecureTokens.generate(), NEW_PASSWORD).andExpect(status().isTooManyRequests());
     }
 
     @Test

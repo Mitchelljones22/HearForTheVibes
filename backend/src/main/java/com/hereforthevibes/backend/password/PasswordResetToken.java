@@ -9,7 +9,7 @@ import java.time.Instant;
 
 /**
  * One emailed password reset link. Only the SHA-256 hash of the link's token is stored
- * (see ResetTokens), so someone who reads this table or a backup can't use the links.
+ * (see SecureTokens), so someone who reads this table or a backup can't use the links.
  * A token works once, until expiresAt, and is retired early by setting usedAt.
  */
 @Entity

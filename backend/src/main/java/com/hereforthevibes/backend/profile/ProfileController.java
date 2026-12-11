@@ -2,6 +2,7 @@ package com.hereforthevibes.backend.profile;
 
 import com.hereforthevibes.backend.auth.SessionUser;
 import com.hereforthevibes.backend.common.ApiErrors;
+import com.hereforthevibes.backend.emailchange.TooManyEmailChangesException;
 import com.hereforthevibes.backend.password.ChangePasswordRequest;
 import com.hereforthevibes.backend.password.IncorrectPasswordException;
 import com.hereforthevibes.backend.password.PasswordChangeService;
@@ -12,17 +13,32 @@ import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 /**
- * The logged-in user's account settings.
+ * The logged-in user's account settings. The user always comes from the session, never from
+ * the URL or body, so nobody can read or change another person's profile.
+ *
+ *   GET  /api/profile           -> ProfileResponse
+ *   PUT  /api/profile           body { firstName, lastName, email, phone, currentPassword? } -> ProfileResponse
+ *        Name and phone are saved at once. A new email needs currentPassword and only takes effect
+ *        once the link emailed to it is opened; until then it is returned as pendingEmail.
+ *        400  { errors: { field } } invalid, or wrong currentPassword
+ *        401  not logged in, or signed out after too many wrong current passwords
+ *        409  { errors: { email | phone } } used by another account
+ *        429  { errors: { form } } too many email change requests
  *
  *   POST /api/profile/password  body { currentPassword, newPassword }
  *        204  changed; this session stays signed in under a new ID, every other one ends
@@ -35,9 +51,34 @@ public class ProfileController {
     private static final Logger log = LoggerFactory.getLogger(ProfileController.class);
 
     private final PasswordChangeService passwordChangeService;
+    private final ProfileService profileService;
 
-    public ProfileController(PasswordChangeService passwordChangeService) {
+    public ProfileController(PasswordChangeService passwordChangeService, ProfileService profileService) {
         this.passwordChangeService = passwordChangeService;
+        this.profileService = profileService;
+    }
+
+    @GetMapping("/api/profile")
+    public ResponseEntity<?> view(HttpServletRequest httpRequest) {
+        Long userId = SessionUser.id(httpRequest);
+        if (userId == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        return ResponseEntity.ok(profileService.view(userId));
+    }
+
+    @PutMapping("/api/profile")
+    public ResponseEntity<?> update(@Valid @RequestBody UpdateProfileRequest request, BindingResult bindingResult,
+                                    HttpServletRequest httpRequest) {
+        Long userId = SessionUser.id(httpRequest);
+        if (userId == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        if (bindingResult.hasErrors()) return ApiErrors.fromValidation(bindingResult);
+
+        try {
+            ProfileResponse profile = profileService.update(userId, request);
+            SessionUser.clearFailedPasswordChecks(httpRequest);
+            return ResponseEntity.ok(profile);
+        } catch (IncorrectPasswordException exception) {
+            return handleWrongCurrentPassword(httpRequest, userId, exception);
+        }
     }
 
     @PostMapping("/api/profile/password")
@@ -68,6 +109,33 @@ public class ProfileController {
                 "Too many incorrect attempts. Sign in again to continue.");
     }
 
+    @ExceptionHandler(CurrentPasswordRequiredException.class)
+    public ResponseEntity<?> handleMissingPassword(CurrentPasswordRequiredException exception) {
+        return ApiErrors.of(HttpStatus.BAD_REQUEST, "currentPassword", exception.getMessage());
+    }
+
+    @ExceptionHandler(ProfileConflictException.class)
+    public ResponseEntity<?> handleConflict(ProfileConflictException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("errors", exception.getErrors()));
+    }
+
+    // Another account saved the same phone number between the check and the update.
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<?> handleConcurrentConflict() {
+        return ApiErrors.of(HttpStatus.CONFLICT, "phone", "Phone number already registered.");
+    }
+
+    @ExceptionHandler(TooManyEmailChangesException.class)
+    public ResponseEntity<?> handleTooManyEmailChanges(TooManyEmailChangesException exception) {
+        return ApiErrors.of(HttpStatus.TOO_MANY_REQUESTS, "form", exception.getMessage());
+    }
+
+    @ExceptionHandler(AccountNotFoundException.class)
+    public ResponseEntity<?> handleMissingAccount(HttpServletRequest httpRequest) {
+        SessionUser.end(httpRequest);
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
+
     @ExceptionHandler(SamePasswordException.class)
     public ResponseEntity<?> handleSamePassword(SamePasswordException exception) {
         return ApiErrors.of(HttpStatus.BAD_REQUEST, "newPassword", exception.getMessage());
@@ -82,6 +150,6 @@ public class ProfileController {
     @ExceptionHandler(DataAccessException.class)
     public ResponseEntity<?> handleDatabaseFailure() {
         return ApiErrors.of(HttpStatus.SERVICE_UNAVAILABLE, "form",
-                "Your password could not be changed right now. Try again.");
+                "Your profile could not be saved right now. Try again.");
     }
 }

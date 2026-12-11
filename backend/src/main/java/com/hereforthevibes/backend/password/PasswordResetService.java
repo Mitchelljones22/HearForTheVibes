@@ -1,5 +1,6 @@
 package com.hereforthevibes.backend.password;
 
+import com.hereforthevibes.backend.common.SecureTokens;
 import com.hereforthevibes.backend.user.User;
 import com.hereforthevibes.backend.user.UserRepository;
 import org.springframework.stereotype.Service;
@@ -37,8 +38,8 @@ public class PasswordResetService {
 
         Instant now = Instant.now();
         resetTokens.cancelOpenTokens(user.getId(), now);
-        String token = ResetTokens.generate();
-        resetTokens.save(new PasswordResetToken(user, ResetTokens.hash(token), now, now.plus(TOKEN_LIFETIME)));
+        String token = SecureTokens.generate();
+        resetTokens.save(new PasswordResetToken(user, SecureTokens.hash(token), now, now.plus(TOKEN_LIFETIME)));
         return Optional.of(new IssuedResetToken(user.getId(), user.getEmail(), user.getFirstName(), token));
     }
 
@@ -49,7 +50,7 @@ public class PasswordResetService {
      */
     @Transactional
     public void resetPassword(String token, String newPassword) {
-        String tokenHash = ResetTokens.hash(token);
+        String tokenHash = SecureTokens.hash(token);
         if (resetTokens.markUsed(tokenHash, Instant.now()) != 1) {
             throw new InvalidResetTokenException();
         }
