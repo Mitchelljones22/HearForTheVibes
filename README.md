@@ -91,12 +91,6 @@ REMINDER_CRON=0 * * * * *
 SUMMARY_CRON=0 * * * * *
 ```
 
-## Profile, Settings, and dark mode
-
-The **Profile** page (`/profile`) holds personal information, the member-since date, password and security, and account deletion. Changing the email asks for the current password and only takes effect after the user opens the confirmation link sent to the new address.
-
-The **Settings** page (`/settings`) holds Appearance, notification emails, and linked banks. Appearance offers Light, Dark, and System themes. The theme is saved in the browser's `localStorage` rather than on the account, so each browser keeps its own choice. When adding new frontend components, give them `dark:` Tailwind classes to match.
-
 ## Daily development
 
 Edit files normally in your local `frontend` and `backend` folders. The containers read those same files.
