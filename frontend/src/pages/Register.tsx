@@ -18,7 +18,7 @@ function EyeIcon({ open }: { open: boolean }) {
 function ErrorText({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} role="alert" className="mt-1.5 text-sm text-red-600">
+    <p id={id} role="alert" className="mt-1.5 text-sm text-red-600 dark:text-red-400">
       {message}
     </p>
   );
@@ -204,14 +204,14 @@ export default function Register() {
 
 
 
-  const labelClass = 'block text-sm font-semibold text-slate-800 mb-1.5';
+  const labelClass = 'block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5';
   const base =
-    'w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 ' +
-    'placeholder:text-slate-400 focus:outline-none focus:ring-2';
+    'w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 ' +
+    'placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2';
   const fieldClass = (name: FieldName) =>
     errors[name]
       ? `${base} border-red-400 focus:border-red-500 focus:ring-red-500/30`
-      : `${base} border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/30`;
+      : `${base} border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:ring-indigo-500/30`;
 
 
 
@@ -221,12 +221,12 @@ export default function Register() {
       subtitle="Take control of your software recurring spend"
     >
         {registered && (
-          <p role="status" className="mt-5 rounded-lg bg-green-50 p-3 text-sm text-green-800">
+          <p role="status" className="mt-5 rounded-lg bg-green-50 dark:bg-green-500/10 p-3 text-sm text-green-800 dark:text-green-200">
             Account created successfully.
           </p>
         )}
         {formError && (
-          <p role="alert" className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          <p role="alert" className="mt-5 rounded-lg bg-red-50 dark:bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">
             {formError}
           </p>
         )}
@@ -310,7 +310,7 @@ export default function Register() {
             />
             <button type="button" onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600">
+              className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400">
               <EyeIcon open={showPassword} />
             </button>
           </div>
@@ -336,7 +336,7 @@ export default function Register() {
             />
             <button type="button" onClick={() => setShowConfirm((v) => !v)}
               aria-label={showConfirm ? 'Hide password' : 'Show password'}
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600">
+              className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400">
               <EyeIcon open={showConfirm} />
             </button>
           </div>
@@ -350,9 +350,9 @@ export default function Register() {
           </fieldset>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-500">
+        <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-indigo-600 hover:text-indigo-700 hover:underline">
+          <Link to="/login" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline">
             Sign in
           </Link>
         </p>

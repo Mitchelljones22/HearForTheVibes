@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { changePassword, ProfileError, setTwoFactor } from '../../api/profile';
+import { changePassword, ProfileError, SessionEndedError } from '../../api/profile';
+import { useAuth } from '../../auth/useAuth';
 import { daysUntil, formatDate } from '../../lib/dates';
 import type { UserProfile } from '../../types/profile';
 import { LockIcon } from '../icons';
+import EmailResetLink from './EmailResetLink';
 import ProfileSection from './ProfileSection';
-import Toggle from './Toggle';
 import {
   errorNote, inputClass, labelClass, primaryButton, secondaryButton, successNote,
 } from './formStyles';
@@ -41,7 +42,8 @@ function validate(name: FieldName, values: Record<FieldName, string>): string | 
   }
 }
 
-function lastChangedText(iso: string): string {
+function lastChangedText(iso: string | null): string {
+  if (!iso) return 'Last change date not recorded';
   const days = -daysUntil(iso);
   if (days <= 0) return 'Last changed today';
   if (days === 1) return 'Last changed yesterday';
@@ -55,13 +57,12 @@ type Props = {
 };
 
 export default function SecuritySection({ profile, onUpdated }: Props) {
+  const { signOut } = useAuth();
   const [editing, setEditing] = useState(false);
   const [values, setValues] = useState(emptyValues);
   const [errors, setErrors] = useState<FormErrors>({});
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
-  const [twoFactorSaving, setTwoFactorSaving] = useState(false);
-  const [twoFactorError, setTwoFactorError] = useState('');
 
   function startEditing() {
     setValues(emptyValues);
@@ -107,21 +108,14 @@ export default function SecuritySection({ profile, onUpdated }: Props) {
       setValues(emptyValues);
       setMessage('Your password was changed.');
     } catch (err) {
+      if (err instanceof SessionEndedError) {
+        // The backend already ended the session; this sends the user to the sign-in page.
+        await signOut();
+        return;
+      }
       setErrors(err instanceof ProfileError ? err.errors : { form: 'Your password could not be changed. Try again.' });
     } finally {
       setSaving(false);
-    }
-  }
-
-  async function handleTwoFactor(enabled: boolean) {
-    setTwoFactorSaving(true);
-    setTwoFactorError('');
-    try {
-      onUpdated(await setTwoFactor(enabled));
-    } catch {
-      setTwoFactorError('That setting could not be saved. Try again.');
-    } finally {
-      setTwoFactorSaving(false);
     }
   }
 
@@ -139,9 +133,9 @@ export default function SecuritySection({ profile, onUpdated }: Props) {
           className={inputClass(!!errors[name])}
         />
         {errors[name] ? (
-          <p id={`${name}-error`} role="alert" className="mt-1.5 text-sm text-red-600">{errors[name]}</p>
+          <p id={`${name}-error`} role="alert" className="mt-1.5 text-sm text-red-600 dark:text-red-400">{errors[name]}</p>
         ) : hint && (
-          <p id={`${name}-hint`} className="mt-1.5 text-sm text-slate-500">{hint}</p>
+          <p id={`${name}-hint`} className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">{hint}</p>
         )}
       </div>
     );
@@ -154,11 +148,11 @@ export default function SecuritySection({ profile, onUpdated }: Props) {
       description="Keep your account protected."
       icon={<LockIcon className="h-5 w-5" />}
     >
-      <div className="rounded-lg ring-1 ring-slate-200">
+      <div className="rounded-lg ring-1 ring-slate-200 dark:ring-slate-800">
         <div className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div>
-            <p className="text-sm font-medium text-slate-900">Password</p>
-            <p className="mt-0.5 text-sm text-slate-500">{lastChangedText(profile.passwordLastChanged)}</p>
+            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">Password</p>
+            <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{lastChangedText(profile.passwordLastChanged)}</p>
           </div>
           {!editing && (
             <button type="button" onClick={startEditing} className={secondaryButton}>Change password</button>
@@ -170,9 +164,12 @@ export default function SecuritySection({ profile, onUpdated }: Props) {
         )}
 
         {editing && (
-          <form onSubmit={handleSubmit} noValidate className="space-y-4 border-t border-slate-200 p-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4 border-t border-slate-200 dark:border-slate-800 p-4">
             {errors.form && <p role="alert" className={errorNote}>{errors.form}</p>}
-            {field('currentPassword', 'Current password', 'current-password')}
+            <div>
+              {field('currentPassword', 'Current password', 'current-password')}
+              <EmailResetLink email={profile.email} />
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               {field('newPassword', 'New password', 'new-password',
                 '8+ characters with upper and lowercase letters, a number and a symbol.')}
@@ -190,17 +187,15 @@ export default function SecuritySection({ profile, onUpdated }: Props) {
         )}
       </div>
 
-      <div className="mt-4 rounded-lg px-4 ring-1 ring-slate-200">
-        <Toggle
-          id="two-factor"
-          label="Two-factor authentication"
-          description="Ask for a code from your phone when you sign in on a new device."
-          checked={profile.twoFactorEnabled}
-          disabled={twoFactorSaving}
-          onChange={handleTwoFactor}
-        />
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg p-4 ring-1 ring-slate-200 dark:ring-slate-800">
+        <div>
+          <p className="text-sm font-medium text-slate-900 dark:text-slate-100">Two-factor authentication</p>
+          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+            Ask for a code from your phone when you sign in on a new device.
+          </p>
+        </div>
+        <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:text-slate-400">Coming soon</span>
       </div>
-      {twoFactorError && <p role="alert" className={`mt-3 ${errorNote}`}>{twoFactorError}</p>}
     </ProfileSection>
   );
 }

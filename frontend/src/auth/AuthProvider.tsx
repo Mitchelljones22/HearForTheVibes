@@ -29,6 +29,12 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const value = useMemo(() => ({ auth, signIn, signOut }), [auth, signIn, signOut]);
+  const refreshUser = useCallback(async () => {
+    const user = await getCurrentUser().catch(() => undefined);
+    // A network error keeps the current state; only a definite answer changes it.
+    if (user !== undefined) setAuth(user ? { status: 'signedIn', user } : { status: 'signedOut' });
+  }, []);
+
+  const value = useMemo(() => ({ auth, signIn, signOut, refreshUser }), [auth, signIn, signOut, refreshUser]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

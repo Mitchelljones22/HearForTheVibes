@@ -19,7 +19,7 @@ function EyeIcon({ open }: { open: boolean }) {
 function ErrorText({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} role="alert" className="mt-1.5 text-sm text-red-600">
+    <p id={id} role="alert" className="mt-1.5 text-sm text-red-600 dark:text-red-400">
       {message}
     </p>
   );
@@ -107,14 +107,14 @@ export default function Login() {
     }
   }
 
-  const labelClass = 'block text-sm font-semibold text-slate-800 mb-1.5';
+  const labelClass = 'block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5';
   const base =
-    'w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 ' +
-    'placeholder:text-slate-400 focus:outline-none focus:ring-2';
+    'w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 ' +
+    'placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2';
   const fieldClass = (name: FieldName) =>
     errors[name]
       ? `${base} border-red-400 focus:border-red-500 focus:ring-red-500/30`
-      : `${base} border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/30`;
+      : `${base} border-slate-300 dark:border-slate-700 focus:border-indigo-500 focus:ring-indigo-500/30`;
 
   // Already signed in (e.g. opened /login in a new tab): skip the form.
   if (auth.status === 'signedIn') return <Navigate to={redirectTo} replace />;
@@ -126,7 +126,7 @@ export default function Login() {
     >
       <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-4">
         {errors.form && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3.5 py-2.5 text-sm text-red-700 ring-1 ring-red-200">
+          <p role="alert" className="rounded-lg bg-red-50 dark:bg-red-500/10 px-3.5 py-2.5 text-sm text-red-700 dark:text-red-300 ring-1 ring-red-200 dark:ring-red-500/30">
             {errors.form}
           </p>
         )}
@@ -147,9 +147,9 @@ export default function Login() {
 
         <div>
           <div className="mb-1.5 flex items-baseline justify-between">
-            <label htmlFor="password" className="block text-sm font-semibold text-slate-800">Password</label>
+            <label htmlFor="password" className="block text-sm font-semibold text-slate-800 dark:text-slate-200">Password</label>
             {/* No reset page yet: this route falls through to /login until one is added. */}
-            <Link to="/forgotpassword" className="text-sm font-semibold text-indigo-600 hover:text-indigo-700 hover:underline">
+            <Link to="/forgotpassword" className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline">
               Forgot password?
             </Link>
           </div>
@@ -168,7 +168,7 @@ export default function Login() {
             />
             <button type="button" onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600">
+              className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400">
               <EyeIcon open={showPassword} />
             </button>
           </div>
@@ -181,9 +181,9 @@ export default function Login() {
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-500">
+      <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
         Don't have an account?{' '}
-        <Link to="/register" className="font-semibold text-indigo-600 hover:text-indigo-700 hover:underline">
+        <Link to="/register" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline">
           Create an account
         </Link>
       </p>
