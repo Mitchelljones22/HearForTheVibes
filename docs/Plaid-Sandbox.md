@@ -31,7 +31,9 @@ Without the keys the app still starts; bank linking just says it isn't set up.
 5. If you see "Your bank data is still loading", wait a minute and click **Try again**.
 
 A found charge with the same name as one you already track is marked
-"You may already track this one." Banks can be removed from the same panel.
+"You may already track this one." To remove a bank, go to **Settings → Linked banks**
+(you can also link banks from there). Deleting your account removes every linked bank
+and revokes it at Plaid (see [Profile and Notifications](Profile-and-Notifications.md#deleting-the-account)).
 
 ### Richer test data (unverified)
 
