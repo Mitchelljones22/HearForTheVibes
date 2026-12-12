@@ -134,6 +134,23 @@ Logs never contain passwords, tokens, reset or confirmation links, session IDs, 
 
 For JSON logs (one JSON object per line, for log tools that read JSON), add `SPRING_PROFILES_ACTIVE=json-logs` to `.env` and run `docker compose up -d`.
 
+## New Relic (optional)
+
+New Relic can collect the backend's logs, requests, errors, and database queries so you can search them in its web UI. It is off by default, so nothing changes for anyone who hasn't set it up.
+
+1. Create a free New Relic account and copy your **license key** (also called the ingest key).
+2. Add these lines to `.env`:
+
+   ```dotenv
+   NEW_RELIC_AGENT_ENABLED=true
+   NEW_RELIC_LICENSE_KEY=your-license-key
+   ```
+
+3. Run `docker compose up -d`. Maven downloads the New Relic Java agent into `target/newrelic`, and the backend log shows `Attaching agents:` with `newrelic.jar` in it.
+4. Use the app for a minute, then open New Relic: **APM & Services → HearForTheVibes (local)** for requests and errors, and **Logs** for the log lines. Each log line carries its `requestId` and `userId` as fields you can filter on.
+
+Keep the key in `.env` only. Everything the backend logs is sent to New Relic, so the rules under "Logs" about what never goes in a log matter even more here. To turn it off, set `NEW_RELIC_AGENT_ENABLED=false` and run `docker compose up -d`.
+
 ## Daily development
 
 Edit files normally in your local `frontend` and `backend` folders. The containers read those same files.

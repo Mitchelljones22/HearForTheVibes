@@ -33,6 +33,12 @@ services:
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       # Set to json-logs in .env for JSON log lines (see README, "Logs").
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-default}
+      # New Relic monitoring, off unless .env turns it on (see README, "New Relic").
+      NEW_RELIC_AGENT_ENABLED: ${NEW_RELIC_AGENT_ENABLED:-false}
+      NEW_RELIC_LICENSE_KEY: ${NEW_RELIC_LICENSE_KEY:-}
+      NEW_RELIC_APP_NAME: ${NEW_RELIC_APP_NAME:-HearForTheVibes (local)}
+      # Send the request and user IDs on each log line as searchable fields.
+      NEW_RELIC_APPLICATION_LOGGING_FORWARDING_CONTEXT_DATA_ENABLED: "true"
       MAIL_HOST: mailpit
       MAIL_PORT: 1025
       APP_BASE_URL: http://localhost:5173
