@@ -1,6 +1,8 @@
 package com.hereforthevibes.backend.subscription;
 
 import com.hereforthevibes.backend.user.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,6 +13,7 @@ import java.util.Optional;
 
 @Service
 public class SubscriptionService {
+    private static final Logger log = LoggerFactory.getLogger(SubscriptionService.class);
     private final SubscriptionRepository subscriptionRepository;
     private final UserRepository userRepository;
 
@@ -41,7 +44,10 @@ public class SubscriptionService {
                 streamId
         );
         try {
-            return subscriptionRepository.saveAndFlush(subscription);
+            Subscription saved = subscriptionRepository.saveAndFlush(subscription);
+            log.info("User {} added subscription {} ({})", userId, saved.getId(),
+                    streamId == null ? "entered by hand" : "from a linked bank");
+            return saved;
         } catch (DataIntegrityViolationException e) {
             // Two "Add" clicks raced past the check above; the unique constraint caught the second.
             if (streamId != null) throw new SubscriptionConflictException();
@@ -53,7 +59,10 @@ public class SubscriptionService {
     @Transactional
     public Optional<Subscription> updateStatus(Long userId, Long subscriptionId, String status) {
         Optional<Subscription> subscription = subscriptionRepository.findByIdAndUser_Id(subscriptionId, userId);
-        subscription.ifPresent(s -> s.setStatus(Subscription.Status.valueOf(upper(status))));
+        subscription.ifPresent(s -> {
+            s.setStatus(Subscription.Status.valueOf(upper(status)));
+            log.info("User {} set subscription {} to {}", userId, subscriptionId, s.getStatus());
+        });
         return subscription;
     }
 

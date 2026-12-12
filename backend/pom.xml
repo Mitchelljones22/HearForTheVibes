@@ -28,6 +28,7 @@
 	</scm>
 	<properties>
 		<java.version>25</java.version>
+		<newrelic.version>9.6.0</newrelic.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -82,5 +83,65 @@
 			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<!-- New Relic monitoring (see the README's "New Relic" section). Turns on only when
+		     NEW_RELIC_AGENT_ENABLED=true is in the environment: Maven then unpacks the agent into
+		     target/newrelic and spring-boot:run starts the app with it attached. -->
+		<profile>
+			<id>newrelic</id>
+			<activation>
+				<property>
+					<name>env.NEW_RELIC_AGENT_ENABLED</name>
+					<value>true</value>
+				</property>
+			</activation>
+			<dependencies>
+				<dependency>
+					<groupId>com.newrelic.agent.java</groupId>
+					<artifactId>newrelic-java</artifactId>
+					<version>${newrelic.version}</version>
+					<type>zip</type>
+					<scope>provided</scope>
+				</dependency>
+			</dependencies>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-dependency-plugin</artifactId>
+						<executions>
+							<execution>
+								<!-- process-resources rather than package, because spring-boot:run
+								     stops before the package phase. -->
+								<id>unpack-newrelic-agent</id>
+								<phase>process-resources</phase>
+								<goals>
+									<goal>unpack-dependencies</goal>
+								</goals>
+								<configuration>
+									<includeGroupIds>com.newrelic.agent.java</includeGroupIds>
+									<includeArtifactIds>newrelic-java</includeArtifactIds>
+									<outputDirectory>${project.build.directory}</outputDirectory>
+									<overWriteReleases>false</overWriteReleases>
+									<overWriteSnapshots>false</overWriteSnapshots>
+									<overWriteIfNewer>true</overWriteIfNewer>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.springframework.boot</groupId>
+						<artifactId>spring-boot-maven-plugin</artifactId>
+						<configuration>
+							<agents>
+								<agent>${project.build.directory}/newrelic/newrelic.jar</agent>
+							</agents>
+						</configuration>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 
 </project>

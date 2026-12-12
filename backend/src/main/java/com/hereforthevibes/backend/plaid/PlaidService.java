@@ -76,8 +76,10 @@ public class PlaidService {
                 "finish linking your bank");
 
         User user = userRepository.getReferenceById(userId);
-        return plaidItemRepository.save(
+        PlaidItem saved = plaidItemRepository.save(
                 new PlaidItem(user, exchanged.getItemId(), exchanged.getAccessToken(), institutionName));
+        log.info("User {} linked bank {}", userId, saved.getId());
+        return saved;
     }
 
     public List<PlaidItem> linkedBanks(Long userId) {
@@ -97,6 +99,7 @@ public class PlaidService {
 
         revokeAccess(item.get());
         plaidItemRepository.delete(item.get());
+        log.info("User {} removed bank {}", userId, bankId);
         return true;
     }
 
@@ -107,8 +110,10 @@ public class PlaidService {
     @Transactional
     public void removeAllBanks(Long userId) {
         Objects.requireNonNull(userId, "userId");
-        linkedBanks(userId).forEach(this::revokeAccess);
+        List<PlaidItem> banks = linkedBanks(userId);
+        banks.forEach(this::revokeAccess);
         plaidItemRepository.deleteByUser_Id(userId);
+        if (!banks.isEmpty()) log.info("Removed {} linked banks for user {}", banks.size(), userId);
     }
 
     // Tells Plaid to revoke the access token. If that fails (e.g. the connection already
@@ -126,9 +131,11 @@ public class PlaidService {
     /** Recurring outflows across all of the user's linked banks, soonest predicted charge first. */
     public List<DetectedSubscription> detectSubscriptions(Long userId) {
         requireConfigured();
+        long started = System.nanoTime();
         List<DetectedSubscription> detected = new ArrayList<>();
+        List<PlaidItem> banks = linkedBanks(userId);
 
-        for (PlaidItem item : linkedBanks(userId)) {
+        for (PlaidItem item : banks) {
             TransactionsRecurringGetResponse recurring = execute(
                     plaid.transactionsRecurringGet(new TransactionsRecurringGetRequest().accessToken(item.getAccessToken())),
                     "load recurring charges");
@@ -149,6 +156,8 @@ public class PlaidService {
 
         detected.sort(Comparator.comparing(DetectedSubscription::predictedNextDate,
                 Comparator.nullsLast(Comparator.naturalOrder())));
+        log.info("Found {} recurring charges in {} linked banks for user {} ({} ms)",
+                detected.size(), banks.size(), userId, (System.nanoTime() - started) / 1_000_000);
         return detected;
     }
 
