@@ -1,11 +1,14 @@
 package com.hereforthevibes.backend.auth;
 
+import com.hereforthevibes.backend.common.LogSafe;
 import com.hereforthevibes.backend.user.User;
 import com.hereforthevibes.backend.user.UserRepository;
 import com.hereforthevibes.backend.user.UserResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,6 +32,7 @@ import java.util.Optional;
 @RestController
 public class SessionController {
     static final String USER_ID = "userId";
+    private static final Logger log = LoggerFactory.getLogger(SessionController.class);
 
     private final LoginService loginService;
     private final UserRepository userRepository;
@@ -51,12 +55,14 @@ public class SessionController {
 
         Optional<User> user = loginService.authenticate(request);
         if (user.isEmpty()) {
+            log.warn("Failed sign-in for {} from {}", LogSafe.maskEmail(request.email()), httpRequest.getRemoteAddr());
             // Same message whether the email or the password was wrong.
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("errors",
                     Map.of("form", "Incorrect email or password.")));
         }
 
         SessionUser.start(httpRequest, user.get());
+        log.info("User {} signed in from {}", user.get().getId(), httpRequest.getRemoteAddr());
         return ResponseEntity.ok(UserResponse.from(user.get()));
     }
 
@@ -78,7 +84,9 @@ public class SessionController {
 
     @PostMapping("/api/auth/logout")
     public ResponseEntity<Void> logout(HttpServletRequest httpRequest) {
+        Long userId = SessionUser.id(httpRequest);
         SessionUser.end(httpRequest);
+        if (userId != null) log.info("User {} signed out", userId);
         return ResponseEntity.noContent().build();
     }
 

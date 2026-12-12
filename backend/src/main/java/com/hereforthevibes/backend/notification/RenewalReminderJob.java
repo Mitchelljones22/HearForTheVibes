@@ -5,6 +5,8 @@ import com.hereforthevibes.backend.mail.NotificationMailer;
 import com.hereforthevibes.backend.subscription.Subscription;
 import com.hereforthevibes.backend.subscription.SubscriptionRepository;
 import com.hereforthevibes.backend.user.User;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -20,6 +22,7 @@ import java.util.stream.Collectors;
  */
 @Component
 public class RenewalReminderJob {
+    private static final Logger log = LoggerFactory.getLogger(RenewalReminderJob.class);
     private final SubscriptionRepository subscriptions;
     private final NotificationPreferencesService preferences;
     private final NotificationMailer mailer;
@@ -38,6 +41,7 @@ public class RenewalReminderJob {
     /** Returns how many reminders were sent. */
     @Scheduled(cron = "${app.notifications.reminder-cron:0 0 8 * * *}", zone = "${app.time-zone:America/Chicago}")
     public int sendDueReminders() {
+        long started = System.nanoTime();
         LocalDate today = time.today();
         List<Subscription> due = subscriptions.findRenewingBetween(
                 Subscription.Status.ACTIVE, today, today.plusDays(NotificationSettings.MAX_REMINDER_DAYS));
@@ -57,6 +61,8 @@ public class RenewalReminderJob {
                 sent++;
             }
         }
+        log.info("Renewal reminder job: {} renewals in the next {} days, {} reminders sent ({} ms)",
+                due.size(), NotificationSettings.MAX_REMINDER_DAYS, sent, (System.nanoTime() - started) / 1_000_000);
         return sent;
     }
 }

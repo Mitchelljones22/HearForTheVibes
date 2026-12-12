@@ -14,12 +14,16 @@ import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Service
 public class AiService {
 
     private static final Logger logger =
             LoggerFactory.getLogger(AiService.class);
+    private static final Pattern ERROR_CODE =
+            Pattern.compile("\"code\"\\s*:\\s*\"([A-Za-z0-9_]+)\"");
 
     private final RestClient restClient;
     private final String model;
@@ -81,6 +85,8 @@ public class AiService {
                 )
         );
 
+        long started = System.nanoTime();
+
         try {
             Map<?, ?> response = restClient.post()
                     .uri("")
@@ -95,19 +101,17 @@ public class AiService {
                         "The AI assistant returned an empty response.");
             }
 
-            return extractAnswer(response);
+            String answer = extractAnswer(response);
+            logger.info("AI answer from {} in {} ms ({} tokens)", model,
+                    (System.nanoTime() - started) / 1_000_000, totalTokens(response));
+            return answer;
 
         } catch (RestClientResponseException ex) {
-            String responseBody = ex.getResponseBodyAsString();
-
-            if (responseBody.length() > 1000) {
-                responseBody = responseBody.substring(0, 1000);
-            }
-
+            // Only Groq's error code is logged, never the response body.
             logger.error(
-                    "Groq API returned HTTP {}: {}",
+                    "Groq API returned HTTP {} ({})",
                     ex.getStatusCode(),
-                    responseBody
+                    errorCodeOf(ex.getResponseBodyAsString())
             );
 
             throw new AiServiceUnavailableException(
@@ -126,6 +130,19 @@ public class AiService {
                     ex
             );
         }
+    }
+
+    /** Groq's error code from an error response, such as rate_limit_exceeded, or "unknown". */
+    private static String errorCodeOf(String body) {
+        Matcher matcher = ERROR_CODE.matcher(body == null ? "" : body);
+        return matcher.find() ? matcher.group(1) : "unknown";
+    }
+
+    /** The token count Groq reports for a request, or "unknown". */
+    private static Object totalTokens(Map<?, ?> response) {
+        return response.get("usage") instanceof Map<?, ?> usage && usage.get("total_tokens") != null
+                ? usage.get("total_tokens")
+                : "unknown";
     }
 
     private String extractAnswer(Map<?, ?> response) {

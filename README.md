@@ -116,6 +116,24 @@ REMINDER_CRON=0 * * * * *
 SUMMARY_CRON=0 * * * * *
 ```
 
+## Logs
+
+The backend writes its logs to the console. Read them with `docker compose logs backend`, or `docker compose logs -f backend` to follow along. They last only as long as the container.
+
+Each line written while handling a request shows that request's ID in brackets after the level, such as `INFO [3f9a1c2b7d4e]`. The same ID comes back in the `X-Request-Id` response header (visible in the browser's network tab), so you can find every log line for a request that went wrong. Emails sent in the background keep the ID of the request that sent them. In JSON logs, the signed-in user's ID is included too.
+
+| What is logged | Examples |
+| --- | --- |
+| Startup | One line with the database host, mail server, and whether bank linking and the AI assistant are on |
+| Sign-in and accounts | Sign-ins, failed sign-ins, sign-outs, registrations, sessions ended by a password change, password and email changes, account deletion, rate-limit blocks |
+| Subscriptions and banks | Subscriptions added or changed, banks linked or removed, recurring-charge lookups with counts and timing, Plaid errors |
+| AI assistant | Each answer with its model, response time, and token count, and Groq errors |
+| Emails and scheduled jobs | Each notification email, each reminder and summary run with how many went out, and cleanup jobs that deleted anything |
+
+Logs never contain passwords, tokens, reset or confirmation links, session IDs, API keys, or the AI prompt. Failed sign-ins show only a masked email such as `z***@gmail.com`; everything else identifies people by user ID. Keep it that way when you add log lines.
+
+For JSON logs (one JSON object per line, for log tools that read JSON), add `SPRING_PROFILES_ACTIVE=json-logs` to `.env` and run `docker compose up -d`.
+
 ## Daily development
 
 Edit files normally in your local `frontend` and `backend` folders. The containers read those same files.

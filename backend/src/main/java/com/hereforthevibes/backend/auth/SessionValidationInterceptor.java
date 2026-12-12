@@ -5,6 +5,8 @@ import com.hereforthevibes.backend.user.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
@@ -18,6 +20,7 @@ import java.util.Optional;
  */
 @Component
 public class SessionValidationInterceptor implements HandlerInterceptor {
+    private static final Logger log = LoggerFactory.getLogger(SessionValidationInterceptor.class);
     private final UserRepository userRepository;
 
     public SessionValidationInterceptor(UserRepository userRepository) {
@@ -32,6 +35,8 @@ public class SessionValidationInterceptor implements HandlerInterceptor {
         HttpSession session = request.getSession(false);
         Optional<User> user = userRepository.findById(userId);
         if (user.isEmpty() || !SessionUser.isCurrent(session, user.get())) {
+            log.info("Ended a session for user {}: {}", userId,
+                    user.isEmpty() ? "the account no longer exists" : "the password changed after it signed in");
             session.invalidate();
         }
         return true;

@@ -31,6 +31,8 @@ services:
       PLAID_CLIENT_ID: ${PLAID_CLIENT_ID:-}
       PLAID_SECRET: ${PLAID_SECRET:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
+      # Set to json-logs in .env for JSON log lines (see README, "Logs").
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-default}
       MAIL_HOST: mailpit
       MAIL_PORT: 1025
       APP_BASE_URL: http://localhost:5173

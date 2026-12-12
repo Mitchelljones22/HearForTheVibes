@@ -5,6 +5,8 @@ import com.hereforthevibes.backend.mail.NotificationMailer;
 import com.hereforthevibes.backend.subscription.Subscription;
 import com.hereforthevibes.backend.subscription.SubscriptionRepository;
 import com.hereforthevibes.backend.user.User;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +20,7 @@ import java.util.List;
 /** Emails the weekly summary on Monday mornings to users who turned it on. */
 @Component
 public class WeeklySummaryJob {
+    private static final Logger log = LoggerFactory.getLogger(WeeklySummaryJob.class);
     private static final int DAYS_AHEAD = 7;
     private static final BigDecimal MONTHS_PER_YEAR = BigDecimal.valueOf(12);
 
@@ -39,11 +42,13 @@ public class WeeklySummaryJob {
     /** Returns how many summaries were sent. */
     @Scheduled(cron = "${app.notifications.summary-cron:0 0 8 * * MON}", zone = "${app.time-zone:America/Chicago}")
     public int sendWeeklySummaries() {
+        long started = System.nanoTime();
         LocalDate today = time.today();
         String week = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toString();
 
         int sent = 0;
-        for (User user : preferences.weeklySummaryRecipients()) {
+        List<User> recipients = preferences.weeklySummaryRecipients();
+        for (User user : recipients) {
             List<Subscription> active = subscriptions.findByUser_IdOrderByNextRenewalDateAsc(user.getId()).stream()
                     .filter(s -> s.getStatus() == Subscription.Status.ACTIVE)
                     .toList();
@@ -59,6 +64,8 @@ public class WeeklySummaryJob {
                 sent++;
             }
         }
+        log.info("Weekly summary job: {} users opted in, {} summaries sent ({} ms)",
+                recipients.size(), sent, (System.nanoTime() - started) / 1_000_000);
         return sent;
     }
 
